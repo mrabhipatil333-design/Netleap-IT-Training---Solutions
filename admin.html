@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Netleap IT Training & Solutions</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body class="bg-light text-dark">
+
+    <!-- AUTH LOADING STATE -->
+    <div id="authLoading" class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+        <div class="text-center text-secondary">
+            <div class="spinner-border text-danger mb-3" role="status"></div>
+            <div class="small fw-semibold">Checking admin session...</div>
+        </div>
+    </div>
+
+    <!-- ADMIN LOGIN SCREEN -->
+    <section id="loginSection" class="min-vh-100 d-none align-items-center justify-content-center p-3">
+        <div class="card border rounded-4 shadow-sm w-100" style="max-width: 430px; border-top: 4px solid #D9383A !important;">
+            <div class="card-body p-4 p-sm-5">
+                <div class="text-center mb-4">
+                    <img src="./assets/logo.png" alt="Netleap Logo" class="brand-logo mb-3">
+                    <h4 class="fw-bold mb-1">Admin <span class="text-danger">Sign In</span></h4>
+                    <p class="small text-secondary mb-0">Authenticate to manage courses, events, gallery &amp; applications.</p>
+                </div>
+
+                <div id="loginAlert" class="alert alert-danger small rounded-3 py-2 d-none" role="alert"></div>
+
+                <form id="loginForm" novalidate>
+                    <div class="mb-3">
+                        <label for="loginId" class="form-label small fw-semibold">Login ID (Email or Username)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-user-shield text-danger"></i></span>
+                            <input type="text" class="form-control" id="loginId" autocomplete="username" placeholder="admin@netleap.com" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="loginPassword" class="form-label small fw-semibold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-danger"></i></span>
+                            <input type="password" class="form-control" id="loginPassword" autocomplete="current-password" placeholder="Enter your password" required>
+                            <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn" aria-label="Show password">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="loginSubmitBtn" class="btn btn-danger w-100 rounded-pill fw-semibold py-2">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In to Dashboard
+                    </button>
+                </form>
+
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top small">
+                    <span id="loginDbBadge" class="badge rounded-pill bg-secondary-subtle text-secondary border border-secondary-subtle">
+                        <i class="fa-solid fa-database me-1"></i> Checking DB...
+                    </span>
+                    <a href="netleap.html" class="text-secondary text-decoration-none fw-semibold">
+                        <i class="fa-solid fa-arrow-left me-1"></i>Back to Website
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AUTHENTICATED ADMIN DASHBOARD -->
+    <div id="adminApp" class="d-none">
+
+    <!-- TOP ADMIN HEADER -->
+    <nav class="navbar navbar-light bg-white border-bottom shadow-sm py-2 px-2 px-lg-0 sticky-lg-top" style="z-index: 1030;">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 px-2 px-sm-3">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-dark me-0" href="admin.html">
+                <img src="./assets/logo.png" alt="Netleap Logo" class="brand-logo">
+            </a>
+
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <span id="dbStatusBadge" class="badge rounded-pill bg-secondary-subtle text-secondary border border-secondary-subtle d-none d-md-inline-flex align-items-center gap-1 px-3 py-2">
+                    <i class="fa-solid fa-database"></i> Checking DB...
+                </span>
+                <span id="adminUserBadge" class="badge rounded-pill bg-light text-dark border d-none d-lg-inline-flex align-items-center gap-1 px-3 py-2">
+                    <i class="fa-solid fa-user-check text-danger"></i> <span id="adminUserLabel">Admin</span>
+                </span>
+                <a href="netleap.html" class="btn btn-outline-secondary rounded-pill btn-sm fw-semibold px-2 px-sm-3 text-nowrap" title="View Website">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span class="d-none d-sm-inline ms-1">View Website</span>
+                </a>
+                <button type="button" id="logoutBtn" class="btn btn-outline-danger rounded-pill btn-sm fw-semibold px-2 px-sm-3 text-nowrap" title="Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="d-none d-sm-inline ms-1">Logout</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-3 py-md-4 px-2 px-sm-3">
+
+        <!-- ALERT FEEDBACK -->
+        <div id="adminAlert" class="d-none"></div>
+
+        <div class="row g-3 g-lg-4 align-items-start">
+
+            <!-- SIDEBAR (Separate Card) -->
+            <div class="col-12 col-lg-3">
+                <div class="card border rounded-4 shadow-sm bg-white" style="border-top: 3px solid #D9383A !important;">
+                    <div class="card-body p-2 p-lg-3">
+                        <div class="small fw-bold text-secondary text-uppercase px-2 mb-2">Menu</div>
+                        <div class="nav flex-wrap flex-lg-column nav-pills gap-1 justify-content-start" id="adminTabs" role="tablist">
+                            <button class="nav-link active text-start text-nowrap fw-semibold rounded-3 small px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-overview" id="tab-overview-btn" type="button">
+                                <i class="fa-solid fa-gauge-high me-1 me-lg-2"></i>Overview
+                            </button>
+                            <button class="nav-link text-start text-nowrap fw-semibold rounded-3 d-inline-flex justify-content-between align-items-center gap-2 small px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-courses" id="tab-courses-btn" type="button">
+                                <span><i class="fa-solid fa-book-open me-1 me-lg-2"></i>Courses</span>
+                                <span class="badge rounded-pill bg-light text-dark border" id="navCoursesCount">0</span>
+                            </button>
+                            <button class="nav-link text-start text-nowrap fw-semibold rounded-3 d-inline-flex justify-content-between align-items-center gap-2 small px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-events" id="tab-events-btn" type="button">
+                                <span><i class="fa-solid fa-calendar-days me-1 me-lg-2"></i>Events</span>
+                                <span class="badge rounded-pill bg-light text-dark border" id="navEventsCount">0</span>
+                            </button>
+                            <button class="nav-link text-start text-nowrap fw-semibold rounded-3 d-inline-flex justify-content-between align-items-center gap-2 small px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-gallery" id="tab-gallery-btn" type="button">
+                                <span><i class="fa-solid fa-images me-1 me-lg-2"></i>Gallery</span>
+                                <span class="badge rounded-pill bg-light text-dark border" id="navGalleryCount">0</span>
+                            </button>
+                            <button class="nav-link text-start text-nowrap fw-semibold rounded-3 d-inline-flex justify-content-between align-items-center gap-2 small px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-apps" id="tab-apps-btn" type="button">
+                                <span><i class="fa-solid fa-inbox me-1 me-lg-2"></i>Applications</span>
+                                <span class="badge rounded-pill bg-danger text-white" id="navAppsCount">0</span>
+                            </button>
+                        </div>
+
+                        <div class="d-none d-lg-block">
+                        <hr class="my-3">
+                        <div class="small fw-bold text-secondary text-uppercase px-2 mb-2">Live Pages</div>
+                        <div class="d-flex flex-column gap-1 small px-2">
+                            <a href="Courses.html" class="text-secondary text-decoration-none py-1"><i class="fa-solid fa-link text-danger me-2"></i>Courses Page</a>
+                            <a href="events.html" class="text-secondary text-decoration-none py-1"><i class="fa-solid fa-link text-danger me-2"></i>Events Page</a>
+                            <a href="gallery.html" class="text-secondary text-decoration-none py-1"><i class="fa-solid fa-link text-danger me-2"></i>Gallery Page</a>
+                            <a href="internship.html" class="text-secondary text-decoration-none py-1"><i class="fa-solid fa-link text-danger me-2"></i>Internship Page</a>
+                            <a href="contact.html" class="text-secondary text-decoration-none py-1"><i class="fa-solid fa-link text-danger me-2"></i>Contact Page</a>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAIN TABS (Separate Right Dashboard Panel with Gradient) -->
+            <div class="col-12 col-lg-9">
+                <div class="rounded-4 border shadow-sm p-3 p-md-4"
+                    style="background: linear-gradient(145deg, #fff5f6 0%, #fcecee 50%, #f6dce0 100%); border-color: #f3c4c8 !important;">
+                <div class="tab-content">
+
+                    <!-- OVERVIEW -->
+                    <div class="tab-pane fade show active" id="tab-overview">
+                        <div class="rounded-4 p-3 p-sm-4 mb-3 mb-md-4 text-white shadow-sm d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3"
+                            style="background: linear-gradient(135deg, #D9383A 0%, #8B1E24 100%);">
+                            <div>
+                                <h4 class="fw-bold mb-1 text-white">Welcome Back, Admin</h4>
+                                <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">All data is stored directly in MongoDB through Node.js &amp; Express.</p>
+                            </div>
+                            <button type="button" class="btn btn-light rounded-pill btn-sm fw-semibold px-3 text-danger shadow-sm text-nowrap" id="loadDemoBtn">
+                                <i class="fa-solid fa-rotate me-1"></i> Reset Demo Data
+                            </button>
+                        </div>
+
+                        <div class="row g-2 g-sm-3 mb-3 mb-md-4">
+                            <div class="col-6 col-md-3">
+                                <div class="card border border-top border-3 border-danger rounded-4 shadow-sm card-hover p-3 h-100 bg-white">
+                                    <i class="fa-solid fa-book-open text-danger fs-5 mb-2"></i>
+                                    <div class="fs-3 fw-bold lh-1 mb-1" id="kpiCourses">8</div>
+                                    <small class="text-secondary">Total Courses</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="card border border-top border-3 border-danger rounded-4 shadow-sm card-hover p-3 h-100 bg-white">
+                                    <i class="fa-solid fa-calendar-days text-danger fs-5 mb-2"></i>
+                                    <div class="fs-3 fw-bold lh-1 mb-1" id="kpiEvents">3</div>
+                                    <small class="text-secondary">Total Events</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="card border border-top border-3 border-danger rounded-4 shadow-sm card-hover p-3 h-100 bg-white">
+                                    <i class="fa-solid fa-images text-danger fs-5 mb-2"></i>
+                                    <div class="fs-3 fw-bold lh-1 mb-1" id="kpiGallery">0</div>
+                                    <small class="text-secondary">Added Photos</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="card border border-top border-3 border-danger rounded-4 shadow-sm card-hover p-3 h-100 bg-white">
+                                    <i class="fa-solid fa-inbox text-success fs-5 mb-2"></i>
+                                    <div class="fs-3 fw-bold lh-1 mb-1" id="kpiApps">0</div>
+                                    <small class="text-secondary">Apps (<span id="kpiNewApps">0</span> new)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- LIVE ANALYTICS GRAPHS -->
+                        <div class="row g-3 mb-3 mb-md-4">
+                            <div class="col-12 col-xl-7">
+                                <div class="card border rounded-4 shadow-sm bg-white h-100">
+                                    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                                        <h6 class="fw-bold mb-0"><i class="fa-solid fa-chart-column text-danger me-2"></i>Platform Overview</h6>
+                                        <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle small">Live DB</span>
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <div class="position-relative w-100" style="height: 240px;">
+                                            <canvas id="overviewBarChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-xl-5">
+                                <div class="card border rounded-4 shadow-sm bg-white h-100">
+                                    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                                        <h6 class="fw-bold mb-0"><i class="fa-solid fa-chart-pie text-danger me-2"></i>Application Status</h6>
+                                        <span class="badge rounded-pill bg-light text-secondary border small" id="chartAppsTotal">0 Total</span>
+                                    </div>
+                                    <div class="card-body p-3 d-flex align-items-center justify-content-center">
+                                        <div class="position-relative w-100" style="height: 240px;">
+                                            <canvas id="statusDoughnutChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 g-sm-3 mb-3 mb-md-4">
+                            <div class="col-6 col-md-3"><button class="card border rounded-4 shadow-sm card-hover w-100 p-2 p-sm-3 bg-white fw-bold small text-dark text-center" onclick="openTab('tab-courses-btn')"><i class="fa-solid fa-plus text-danger me-1"></i>Add Course</button></div>
+                            <div class="col-6 col-md-3"><button class="card border rounded-4 shadow-sm card-hover w-100 p-2 p-sm-3 bg-white fw-bold small text-dark text-center" onclick="openTab('tab-events-btn')"><i class="fa-solid fa-calendar-plus text-danger me-1"></i>Add Event</button></div>
+                            <div class="col-6 col-md-3"><button class="card border rounded-4 shadow-sm card-hover w-100 p-2 p-sm-3 bg-white fw-bold small text-dark text-center" onclick="openTab('tab-gallery-btn')"><i class="fa-solid fa-cloud-arrow-up text-danger me-1"></i>Add Photo</button></div>
+                            <div class="col-6 col-md-3"><button class="card border rounded-4 shadow-sm card-hover w-100 p-2 p-sm-3 bg-white fw-bold small text-dark text-center" onclick="openTab('tab-apps-btn')"><i class="fa-solid fa-inbox text-danger me-1"></i>Applications</button></div>
+                        </div>
+
+                        <div class="card border rounded-4 shadow-sm">
+                            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                                <h6 class="fw-bold mb-0">Recent Applications &amp; Inquiries</h6>
+                                <button class="btn btn-sm btn-outline-danger rounded-pill fw-semibold" onclick="openTab('tab-apps-btn')">View All</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead class="table-light">
+                                        <tr><th class="ps-3">Name</th><th>Type</th><th>Domain / Course</th><th>Phone</th><th>Status</th></tr>
+                                    </thead>
+                                    <tbody id="recentAppsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COURSES TAB -->
+                    <div class="tab-pane fade" id="tab-courses">
+                        <h3 class="fw-bold mb-3">Manage <span class="text-danger">Courses</span></h3>
+                        <div class="card border rounded-4 shadow-sm mb-4">
+                            <div class="card-body p-3 p-sm-4">
+                                <form id="addCourseForm">
+                                    <div class="row g-3">
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">Course Title *</label><input type="text" class="form-control" id="courseTitle" required></div>
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">Tech Stack *</label><input type="text" class="form-control" id="courseStack" required></div>
+                                        <div class="col-md-4"><label class="form-label small fw-semibold">Duration *</label><input type="text" class="form-control" id="courseDuration" placeholder="3 - 4 Months" required></div>
+                                        <div class="col-md-4"><label class="form-label small fw-semibold">Level</label><select class="form-select" id="courseLevel"><option>Beginner Friendly</option><option>Beginner to Intermediate</option><option selected>Beginner to Advanced</option><option>Intermediate</option></select></div>
+                                        <div class="col-md-4"><label class="form-label small fw-semibold">Icon</label><select class="form-select" id="courseIcon"><option value="fa-solid fa-code">Code</option><option value="fa-brands fa-react">React</option><option value="fa-brands fa-python">Python</option><option value="fa-brands fa-java">Java</option><option value="fa-solid fa-brain">AI</option><option value="fa-solid fa-chart-line">Analytics</option><option value="fa-solid fa-cloud">Cloud</option><option value="fa-solid fa-shield-halved">Security</option><option value="fa-solid fa-gears">DevOps</option></select></div>
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">Mode</label><input type="text" class="form-control" id="courseMode" value="Offline / Online Live"></div>
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">Description *</label><input type="text" class="form-control" id="courseDesc" required></div>
+                                        <div class="col-12"><label class="form-label small fw-semibold">Syllabus Topics (one per line)</label><textarea class="form-control" id="courseTopics" rows="2"></textarea></div>
+                                        <div class="col-12 d-grid d-sm-flex justify-content-sm-end"><button type="submit" class="btn btn-danger rounded-pill fw-semibold px-4">Add Course</button></div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="row g-3" id="adminCoursesList"></div>
+                    </div>
+
+                    <!-- EVENTS TAB -->
+                    <div class="tab-pane fade" id="tab-events">
+                        <h3 class="fw-bold mb-3">Manage <span class="text-danger">Events</span></h3>
+                        <div class="card border rounded-4 shadow-sm mb-4">
+                            <div class="card-body p-3 p-sm-4">
+                                <form id="addEventForm">
+                                    <div class="row g-3">
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">Event Title *</label><input type="text" class="form-control" name="title" required></div>
+                                        <div class="col-md-3"><label class="form-label small fw-semibold">Category *</label><select class="form-select" name="category"><option value="bootcamp">Bootcamp</option><option value="workshop">Workshop</option><option value="seminar">Seminar</option><option value="competition">Competition</option></select></div>
+                                        <div class="col-md-3"><label class="form-label small fw-semibold">Date</label><input type="date" class="form-control" name="date"></div>
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">Location</label><input type="text" class="form-control" name="location"></div>
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">Description *</label><input type="text" class="form-control" name="desc" required></div>
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">Upload Banner (saved in /uploads)</label><input type="file" class="form-control" name="imageFile" accept="image/*"></div>
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">OR Paste Image URL</label><input type="url" class="form-control" name="imageUrl" placeholder="https://..."></div>
+                                        <div class="col-12 d-grid d-sm-flex justify-content-sm-end"><button type="submit" class="btn btn-danger rounded-pill fw-semibold px-4">Add Event</button></div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="row g-3" id="adminEventsList"></div>
+                    </div>
+
+                    <!-- GALLERY TAB -->
+                    <div class="tab-pane fade" id="tab-gallery">
+                        <h3 class="fw-bold mb-3">Manage <span class="text-danger">Gallery</span></h3>
+                        <div class="card border rounded-4 shadow-sm mb-4">
+                            <div class="card-body p-3 p-sm-4">
+                                <form id="addPhotoForm">
+                                    <div class="row g-3">
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">Photo Title *</label><input type="text" class="form-control" name="title" required></div>
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">Category</label><select class="form-select" name="category"><option>Training</option><option>Workshops</option><option>Events</option><option>Achievements</option><option>Student Life</option></select></div>
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">Upload Photo (saved in /uploads)</label><input type="file" class="form-control" name="imageFile" accept="image/*"></div>
+                                        <div class="col-md-6"><label class="form-label small fw-semibold">OR Paste Image URL</label><input type="url" class="form-control" name="imageUrl" placeholder="https://..."></div>
+                                        <div class="col-12 d-grid d-sm-flex justify-content-sm-end"><button type="submit" class="btn btn-danger rounded-pill fw-semibold px-4">Add Photo</button></div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="row g-3" id="adminGalleryList"></div>
+                    </div>
+
+                    <!-- APPLICATIONS TAB -->
+                    <div class="tab-pane fade" id="tab-apps">
+                        <h3 class="fw-bold mb-3">Applications &amp; <span class="text-danger">Inquiries</span></h3>
+                        <div class="card border rounded-4 shadow-sm">
+                            <div class="card-header bg-white border-bottom py-3">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-md-7 d-flex gap-2 flex-wrap">
+                                        <button type="button" class="btn btn-sm btn-danger rounded-pill fw-semibold app-filter" data-filter="All">All</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-semibold app-filter" data-filter="Internship">Internship</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-semibold app-filter" data-filter="Contact">Contact</button>
+                                    </div>
+                                    <div class="col-md-5"><input type="search" id="appSearch" class="form-control form-control-sm rounded-pill" placeholder="Search..."></div>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead class="table-light">
+                                        <tr><th class="ps-3">Applicant</th><th>Type</th><th>Domain / Course</th><th>Phone</th><th>Date</th><th>Status</th><th class="text-end pe-3">Actions</th></tr>
+                                    </thead>
+                                    <tbody id="adminAppsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- DETAILS MODAL -->
+    <div class="modal fade" id="appDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-white border rounded-4 shadow-lg">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-id-card text-danger me-2"></i>Application Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4" id="appDetailBody"></div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="./admin-store.js"></script>
+    <script src="./admin.js"></script>
+</body>
+
+</html>

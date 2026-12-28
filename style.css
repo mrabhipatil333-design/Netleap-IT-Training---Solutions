@@ -1,0 +1,251 @@
+/* Minimal custom CSS — layout, colors, cards, buttons & typography use Bootstrap 5.3 */
+/* Site Accent Theme Override: Crimson to Deep Maroon Gradient (#D9383A -> #8B1E24) */
+:root {
+    --bs-danger: #D9383A;
+    --bs-danger-rgb: 217, 56, 58;
+    --bs-danger-text-emphasis: #8B1E24;
+    --bs-danger-bg-subtle: #FCECEE;
+    --bs-danger-border-subtle: #F3C4C8;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #D9383A 0%, #8B1E24 100%);
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: #D9383A;
+    --bs-btn-border-color: #8B1E24;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #B82A2E;
+    --bs-btn-hover-border-color: #6E161B;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #8B1E24;
+    --bs-btn-active-border-color: #6E161B;
+    --bs-btn-disabled-color: #ffffff;
+    --bs-btn-disabled-bg: #D9383A;
+    --bs-btn-disabled-border-color: #8B1E24;
+    --bs-btn-focus-shadow-rgb: 217, 56, 58;
+}
+
+.btn-danger:hover,
+.btn-danger:focus-visible {
+    background: linear-gradient(135deg, #C12D31 0%, #73161B 100%);
+    border-color: #6E161B;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: #8B1E24;
+    --bs-btn-border-color: #D9383A;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #D9383A;
+    --bs-btn-hover-border-color: #8B1E24;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #8B1E24;
+    --bs-btn-active-border-color: #8B1E24;
+    --bs-btn-disabled-color: #D9383A;
+    --bs-btn-disabled-border-color: #D9383A;
+    --bs-btn-focus-shadow-rgb: 217, 56, 58;
+}
+
+.btn-outline-danger:hover {
+    background: linear-gradient(135deg, #D9383A 0%, #8B1E24 100%);
+}
+
+.bg-danger {
+    background: linear-gradient(135deg, #D9383A 0%, #8B1E24 100%) !important;
+}
+
+.btn-link.text-danger:hover,
+.btn-link.text-danger:focus,
+a.text-danger:hover {
+    color: #8B1E24 !important;
+}
+
+html,
+body {
+    background-color: #ffffff;
+    color: #212529;
+    overflow-x: clip;
+}
+
+.brand-logo {
+    height: 44px;
+    width: auto;
+    mix-blend-mode: multiply;
+}
+
+.navbar-glass {
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.navbar.sticky-top {
+    z-index: 1030;
+}
+
+.navbar .nav-link {
+    font-size: 0.9rem;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.navbar .nav-link:not(.active):hover {
+    background-color: #FBE6E8;
+    color: #8B1E24 !important;
+    transform: translateY(-1px);
+}
+
+@media (min-width: 992px) {
+    .nav-pill-bar {
+        border-radius: 999px !important;
+    }
+}
+
+.card-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.5rem 1.25rem rgba(15, 23, 42, 0.08) !important;
+}
+
+.stat-hover {
+    transition: all 0.2s ease;
+}
+
+.stat-hover:hover {
+    background: linear-gradient(135deg, #D9383A 0%, #8B1E24 100%) !important;
+    border-color: #8B1E24 !important;
+    color: #ffffff !important;
+}
+
+.stat-hover:hover .text-danger,
+.stat-hover:hover .text-secondary,
+.stat-hover:hover .text-dark {
+    color: #ffffff !important;
+}
+
+.avatar-stack img + img {
+    margin-left: -10px;
+}
+
+.media-fallback {
+    display: none;
+}
+
+.ticker-wrap {
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.ticker-track {
+    display: inline-block;
+    animation: ticker-scroll 25s linear infinite;
+}
+
+.ticker-track.reverse {
+    animation-direction: reverse;
+}
+
+@keyframes ticker-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+.marquee-wrap {
+    overflow: hidden;
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: infinite-slide 30s linear infinite;
+}
+
+.marquee-track.reverse {
+    animation-direction: reverse;
+    animation-duration: 32s;
+}
+
+.marquee-wrap:hover .marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes infinite-slide {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+/* Responsive polish across phones, tablets & laptops */
+.founder-img {
+    width: 100%;
+    max-width: 380px;
+    height: 420px;
+}
+
+.map-iframe {
+    width: 100%;
+    height: 420px;
+}
+
+@media (max-width: 991.98px) {
+    .navbar .navbar-collapse {
+        max-height: 75vh;
+        overflow-y: auto;
+    }
+
+    .founder-img {
+        height: 360px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .brand-logo {
+        height: 34px;
+    }
+
+    .display-4 {
+        font-size: 2rem;
+    }
+
+    .display-5 {
+        font-size: 1.75rem;
+    }
+
+    .display-6 {
+        font-size: 1.5rem;
+    }
+
+    .founder-img {
+        height: 300px;
+    }
+
+    .map-iframe {
+        height: 280px;
+    }
+
+    #achieversTrack .card {
+        width: 235px !important;
+    }
+}
+
+/* Global smooth fade-in for sections, divs & content */
+.nl-fade-in {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    will-change: opacity, transform;
+}
+
+.nl-fade-in.nl-fade-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nl-fade-in {
+        opacity: 1;
+        transform: none;
+        transition: none !important;
+    }
+}

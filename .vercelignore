@@ -1,0 +1,13 @@
+.env
+.env.*
+node_modules
+uploads
+server.js
+models.js
+chatbot-knowledge.js
+package.json
+package-lock.json
+runcode.json
+render.yaml
+.git
+.gitignore
