@@ -6,11 +6,11 @@
     },
     {
       "source": "/api/:path*",
-      "destination": "https://YOUR-RENDER-SERVICE.onrender.com/api/:path*"
+      "destination": "https://netleap-backend.onrender.com/api/:path*"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://YOUR-RENDER-SERVICE.onrender.com/uploads/:path*"
+      "destination": "https://netleap-backend.onrender.com/uploads/:path*"
     }
   ]
 }
