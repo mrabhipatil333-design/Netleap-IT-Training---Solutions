@@ -504,108 +504,45 @@ document.getElementById('studentSearch')?.addEventListener('input', renderStuden
 
 /* ==================== AUTHENTICATION UI ==================== */
 const authLoadingEl = document.getElementById('authLoading');
-const loginSectionEl = document.getElementById('loginSection');
 const adminAppEl = document.getElementById('adminApp');
-const loginAlertEl = document.getElementById('loginAlert');
-const loginFormEl = document.getElementById('loginForm');
-const loginIdEl = document.getElementById('loginId');
-const loginPasswordEl = document.getElementById('loginPassword');
-const loginSubmitBtn = document.getElementById('loginSubmitBtn');
-const togglePasswordBtn = document.getElementById('togglePasswordBtn');
 const adminUserLabelEl = document.getElementById('adminUserLabel');
 
+function redirectHome() {
+    window.location.replace('netleap.html');
+}
+
 function setDbBadge(connected) {
-    const badges = [document.getElementById('dbStatusBadge'), document.getElementById('loginDbBadge')];
-    badges.forEach((el) => {
-        if (!el) return;
-        if (connected) {
-            el.className = el.id === 'dbStatusBadge'
-                ? 'badge rounded-pill bg-success-subtle text-success border border-success-subtle d-none d-sm-inline-flex align-items-center gap-1 px-3 py-2'
-                : 'badge rounded-pill bg-success-subtle text-success border border-success-subtle';
-            el.innerHTML = '<i class="fa-solid fa-circle me-1 small"></i> Server Live';
-        } else {
-            el.className = el.id === 'dbStatusBadge'
-                ? 'badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle d-none d-sm-inline-flex align-items-center gap-1 px-3 py-2'
-                : 'badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle';
-            el.innerHTML = '<i class="fa-solid fa-circle me-1 small"></i> Server Offline';
-        }
-    });
-}
-
-function showLoginError(message) {
-    if (!message) {
-        loginAlertEl.classList.add('d-none');
-        loginAlertEl.textContent = '';
-        return;
+    const el = document.getElementById('dbStatusBadge');
+    if (!el) return;
+    if (connected) {
+        el.className = 'badge rounded-pill bg-success-subtle text-success border border-success-subtle d-none d-md-inline-flex align-items-center gap-1 px-3 py-2';
+        el.innerHTML = '<i class="fa-solid fa-circle me-1 small"></i> Server Live';
+    } else {
+        el.className = 'badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle d-none d-md-inline-flex align-items-center gap-1 px-3 py-2';
+        el.innerHTML = '<i class="fa-solid fa-circle me-1 small"></i> Server Offline';
     }
-    loginAlertEl.textContent = message;
-    loginAlertEl.classList.remove('d-none');
-}
-
-function showLoginView(message = '') {
-    authLoadingEl.classList.add('d-none');
-    adminAppEl.classList.add('d-none');
-    loginSectionEl.classList.remove('d-none');
-    loginSectionEl.classList.add('d-flex');
-    showLoginError(message);
-    setTimeout(() => loginIdEl.focus(), 50);
 }
 
 function showDashboardView(admin) {
     authLoadingEl.classList.add('d-none');
-    loginSectionEl.classList.add('d-none');
-    loginSectionEl.classList.remove('d-flex');
     adminAppEl.classList.remove('d-none');
-    if (admin) {
+    if (admin && adminUserLabelEl) {
         adminUserLabelEl.textContent = admin.username || admin.email || 'Admin';
     }
     syncTabStyle();
     loadDashboard();
 }
 
-NetleapAPI.onUnauthorized = (msg) => {
-    showLoginView(msg || 'Session expired. Please sign in again.');
+NetleapAPI.onUnauthorized = () => {
+    redirectHome();
 };
 
-togglePasswordBtn.addEventListener('click', () => {
-    const isPassword = loginPasswordEl.type === 'password';
-    loginPasswordEl.type = isPassword ? 'text' : 'password';
-    togglePasswordBtn.innerHTML = isPassword
-        ? '<i class="fa-regular fa-eye-slash"></i>'
-        : '<i class="fa-regular fa-eye"></i>';
-    togglePasswordBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
-});
-
-loginFormEl.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    showLoginError('');
-    const loginId = loginIdEl.value.trim();
-    const password = loginPasswordEl.value;
-    if (!loginId || !password) {
-        showLoginError('Please enter both login ID and password.');
-        return;
-    }
-
-    loginSubmitBtn.disabled = true;
-    loginSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
-    try {
-        const res = await NetleapAPI.login(loginId, password);
-        loginFormEl.reset();
-        loginPasswordEl.type = 'password';
-        togglePasswordBtn.innerHTML = '<i class="fa-regular fa-eye"></i>';
-        setDbBadge(true);
-        showDashboardView(res.admin);
-    } catch (err) {
-        showLoginError(err.message || 'Sign in failed. Please check your credentials and try again.');
-    } finally {
-        loginSubmitBtn.disabled = false;
-        loginSubmitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-2"></i>Sign In to Dashboard';
-    }
-});
-
 document.getElementById('logoutBtn').addEventListener('click', async () => {
-    await NetleapAPI.logout();
-    showLoginView('');
+    try {
+        await NetleapAPI.logout();
+    } finally {
+        redirectHome();
+    }
 });
 
 async function checkHealth() {
@@ -622,7 +559,7 @@ async function checkHealth() {
 async function initAuth() {
     const serverReachable = await checkHealth();
     if (!serverReachable) {
-        showLoginView('Cannot reach server right now. Please try again shortly.');
+        redirectHome();
         return;
     }
 
@@ -630,7 +567,7 @@ async function initAuth() {
         const me = await NetleapAPI.getMe();
         showDashboardView(me.admin);
     } catch (_) {
-        showLoginView('');
+        redirectHome();
     }
 }
 
