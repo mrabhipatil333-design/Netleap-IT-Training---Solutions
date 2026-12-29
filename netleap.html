@@ -244,10 +244,10 @@
                     </ul>
 
                     <div class="text-center mt-2 mt-lg-0 ms-lg-3">
-                        <a href="contact.html"
-                            class="btn btn-danger rounded-pill fw-semibold px-4 py-2 shadow-sm text-nowrap">
-                            Get Started <i class="fa-solid fa-arrow-right ms-1 small"></i>
-                        </a>
+                        <button type="button" data-bs-toggle="modal" data-bs-target="#nlLoginModal"
+                            class="btn btn-danger rounded-pill fw-semibold px-4 py-2 shadow-sm text-nowrap nl-login-trigger">
+                            <i class="fa-solid fa-right-to-bracket me-1 small"></i> Login
+                        </button>
                     </div>
 
                 </div>
@@ -892,7 +892,7 @@
                 </div>
             </section>
 
-            <!-- OUR PLACED STUDENTS / MEET OUR ACHIEVERS SECTION -->
+           <!-- OUR PLACED STUDENTS / MEET OUR ACHIEVERS SECTION -->
             <section class="bg-white border-top py-5" id="placed-students">
                 <div class="container py-3">
                     <div class="text-center mb-5">
@@ -912,324 +912,306 @@
                     <div class="card bg-light border rounded-4 shadow-sm p-3 p-md-4 marquee-wrap">
                         <div class="marquee-track py-2" id="achieversTrack">
 
-                            <!-- Achiever 1 -->
-                            <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
-                                style="width: 265px;">
-                                <div class="card-body p-4 d-flex flex-column align-items-center">
-                                    <div class="position-relative mb-3">
-                                        <div
-                                            class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
-                                            <i class="fa-solid fa-user-graduate fs-1"></i>
-                                            <img src="./assets/student/1.jpeg"
-                                                alt="Placed student - Full Stack Developer"
-                                                class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
-                                                onerror="this.style.display='none';">
+                                <!-- Achiever 1 -->
+                                <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
+                                    style="width: 265px;">
+                                    <div class="card-body p-4 d-flex flex-column align-items-center">
+                                        <div class="position-relative mb-3">
+                                            <div class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
+                                                <i class="fa-solid fa-user-graduate fs-1"></i>
+                                                <img src="./assets/student/1.jpeg" alt="Placed student - Full Stack Developer"
+                                                    class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
+                                                    onerror="this.style.display='none';">
+                                            </div>
+                                            <span
+                                                class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
+                                                style="font-size:0.65rem;">
+                                                <i class="fa-solid fa-check"></i> Placed
+                                            </span>
                                         </div>
+                                        <h5 class="fw-bold mb-1">Rutuja Deokar</h5>
                                         <span
-                                            class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
-                                            style="font-size:0.65rem;">
-                                            <i class="fa-solid fa-check"></i> Placed
+                                            class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
+                                            Software Development Intern
                                         </span>
-                                    </div>
-                                    <h5 class="fw-bold mb-1">Student Name</h5>
-                                    <span
-                                        class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
-                                        Full Stack Developer
-                                    </span>
-                                    <div class="small fw-semibold text-dark mb-2">
-                                        <i class="fa-solid fa-building text-danger me-1"></i> Company Name
-                                    </div>
-                                    <p class="text-secondary small fst-italic mb-3">
-                                        "Add placed student photo, company &amp; short success story here."
-                                    </p>
-                                    <div class="mt-auto pt-2 border-top w-100 small text-secondary">
-                                        <i class="fa-solid fa-briefcase text-danger me-1"></i> Package / Batch
+                                        <div class="small fw-semibold text-dark mb-2">
+                                            <i class="fa-solid fa-building text-danger me-1"></i> Ntech Solution pvt. Ltd.
+                                        </div>
+                                        <p class="text-secondary small fst-italic mb-3">
+                                            "Rutuja turned practical coding assignments and mentor support into her first software-development internship at Ntech Solution."
+                                        </p>
+                                        <div class="mt-auto pt-2 border-top w-100 small text-secondary">
+                                            <i class="fa-solid fa-briefcase text-danger me-1"></i>Software Development Career Course
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <!-- Achiever 1 -->
-                            <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
-                                style="width: 265px;">
-                                <div class="card-body p-4 d-flex flex-column align-items-center">
-                                    <div class="position-relative mb-3">
-                                        <div
-                                            class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
-                                            <i class="fa-solid fa-user-graduate fs-1"></i>
-                                            <img src="./assets/student/2.jpeg"
-                                                alt="Placed student - Full Stack Developer"
-                                                class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
-                                                onerror="this.style.display='none';">
+                                  <!-- Achiever 1 -->
+                                <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
+                                    style="width: 265px;">
+                                    <div class="card-body p-4 d-flex flex-column align-items-center">
+                                        <div class="position-relative mb-3">
+                                            <div class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
+                                                <i class="fa-solid fa-user-graduate fs-1"></i>
+                                                <img src="./assets/student/2.jpeg" alt="Placed student - Full Stack Developer"
+                                                    class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
+                                                    onerror="this.style.display='none';">
+                                            </div>
+                                            <span
+                                                class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
+                                                style="font-size:0.65rem;">
+                                                <i class="fa-solid fa-check"></i> Placed
+                                            </span>
                                         </div>
+                                        <h5 class="fw-bold mb-1">Dnyanda Nagre</h5>
                                         <span
-                                            class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
-                                            style="font-size:0.65rem;">
-                                            <i class="fa-solid fa-check"></i> Placed
+                                            class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
+                                            Software Development Intern
                                         </span>
-                                    </div>
-                                    <h5 class="fw-bold mb-1">Student Name</h5>
-                                    <span
-                                        class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
-                                        Full Stack Developer
-                                    </span>
-                                    <div class="small fw-semibold text-dark mb-2">
-                                        <i class="fa-solid fa-building text-danger me-1"></i> Company Name
-                                    </div>
-                                    <p class="text-secondary small fst-italic mb-3">
-                                        "Add placed student photo, company &amp; short success story here."
-                                    </p>
-                                    <div class="mt-auto pt-2 border-top w-100 small text-secondary">
-                                        <i class="fa-solid fa-briefcase text-danger me-1"></i> Package / Batch
+                                        <div class="small fw-semibold text-dark mb-2">
+                                            <i class="fa-solid fa-building text-danger me-1"></i> Ntech Solution pvt. Ltd.
+                                        </div>
+                                        <p class="text-secondary small fst-italic mb-3">
+                                            "Dnyanda strengthened her problem-solving and development skills, which helped her confidently begin an internship with Ntech Solution."
+                                        </p>
+                                        <div class="mt-auto pt-2 border-top w-100 small text-secondary">
+                                            <i class="fa-solid fa-briefcase text-danger me-1"></i> Software Development Career Course
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <!-- Achiever 1 -->
-                            <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
-                                style="width: 265px;">
-                                <div class="card-body p-4 d-flex flex-column align-items-center">
-                                    <div class="position-relative mb-3">
-                                        <div
-                                            class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
-                                            <i class="fa-solid fa-user-graduate fs-1"></i>
-                                            <img src="./assets/student/3.jpeg"
-                                                alt="Placed student - Full Stack Developer"
-                                                class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
-                                                onerror="this.style.display='none';">
+                                  <!-- Achiever 1 -->
+                                <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
+                                    style="width: 265px;">
+                                    <div class="card-body p-4 d-flex flex-column align-items-center">
+                                        <div class="position-relative mb-3">
+                                            <div class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
+                                                <i class="fa-solid fa-user-graduate fs-1"></i>
+                                                <img src="./assets/student/3.jpeg" alt="Placed student - Full Stack Developer"
+                                                    class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
+                                                    onerror="this.style.display='none';">
+                                            </div>
+                                            <span
+                                                class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
+                                                style="font-size:0.65rem;">
+                                                <i class="fa-solid fa-check"></i> Placed
+                                            </span>
                                         </div>
+                                        <h5 class="fw-bold mb-1">Nutan Hire</h5>
                                         <span
-                                            class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
-                                            style="font-size:0.65rem;">
-                                            <i class="fa-solid fa-check"></i> Placed
+                                            class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
+                                            Software Development Intern
                                         </span>
-                                    </div>
-                                    <h5 class="fw-bold mb-1">Student Name</h5>
-                                    <span
-                                        class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
-                                        Full Stack Developer
-                                    </span>
-                                    <div class="small fw-semibold text-dark mb-2">
-                                        <i class="fa-solid fa-building text-danger me-1"></i> Company Name
-                                    </div>
-                                    <p class="text-secondary small fst-italic mb-3">
-                                        "Add placed student photo, company &amp; short success story here."
-                                    </p>
-                                    <div class="mt-auto pt-2 border-top w-100 small text-secondary">
-                                        <i class="fa-solid fa-briefcase text-danger me-1"></i> Package / Batch
+                                        <div class="small fw-semibold text-dark mb-2">
+                                            <i class="fa-solid fa-building text-danger me-1"></i> Ntech Solution pvt. Ltd.
+                                        </div>
+                                        <p class="text-secondary small fst-italic mb-3">
+                                            "Nutan combined hands-on coding practice with continuous mentoring to earn her software-development internship at Ntech Solution."
+                                        </p>
+                                        <div class="mt-auto pt-2 border-top w-100 small text-secondary">
+                                            <i class="fa-solid fa-briefcase text-danger me-1"></i> Software Development Career Course
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <!-- Achiever 1 -->
-                            <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
-                                style="width: 265px;">
-                                <div class="card-body p-4 d-flex flex-column align-items-center">
-                                    <div class="position-relative mb-3">
-                                        <div
-                                            class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
-                                            <i class="fa-solid fa-user-graduate fs-1"></i>
-                                            <img src="./assets/student/4.jpeg"
-                                                alt="Placed student - Full Stack Developer"
-                                                class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
-                                                onerror="this.style.display='none';">
+                                  <!-- Achiever 1 -->
+                                <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
+                                    style="width: 265px;">
+                                    <div class="card-body p-4 d-flex flex-column align-items-center">
+                                        <div class="position-relative mb-3">
+                                            <div class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
+                                                <i class="fa-solid fa-user-graduate fs-1"></i>
+                                                <img src="./assets/student/4.jpeg" alt="Placed student - Full Stack Developer"
+                                                    class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
+                                                    onerror="this.style.display='none';">
+                                            </div>
+                                            <span
+                                                class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
+                                                style="font-size:0.65rem;">
+                                                <i class="fa-solid fa-check"></i> Placed
+                                            </span>
                                         </div>
+                                        <h5 class="fw-bold mb-1">Anjali Bhavsar</h5>
                                         <span
-                                            class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
-                                            style="font-size:0.65rem;">
-                                            <i class="fa-solid fa-check"></i> Placed
+                                            class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
+                                           Technical Support Engineer L1
                                         </span>
-                                    </div>
-                                    <h5 class="fw-bold mb-1">Student Name</h5>
-                                    <span
-                                        class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
-                                        Full Stack Developer
-                                    </span>
-                                    <div class="small fw-semibold text-dark mb-2">
-                                        <i class="fa-solid fa-building text-danger me-1"></i> Company Name
-                                    </div>
-                                    <p class="text-secondary small fst-italic mb-3">
-                                        "Add placed student photo, company &amp; short success story here."
-                                    </p>
-                                    <div class="mt-auto pt-2 border-top w-100 small text-secondary">
-                                        <i class="fa-solid fa-briefcase text-danger me-1"></i> Package / Batch
+                                        <div class="small fw-semibold text-dark mb-2">
+                                            <i class="fa-solid fa-building text-danger me-1"></i> Milesweb Internet Services Pvt. Ltd.
+                                        </div>
+                                        <p class="text-secondary small fst-italic mb-3">
+                                            "Anjali built strong troubleshooting habits and customer-facing confidence, leading to her placement as an L1 engineer at Milesweb."
+                                        </p>
+                                        <div class="mt-auto pt-2 border-top w-100 small text-secondary">
+                                            <i class="fa-solid fa-briefcase text-danger me-1"></i>Technical Support Career Course
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <!-- Achiever 1 -->
-                            <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
-                                style="width: 265px;">
-                                <div class="card-body p-4 d-flex flex-column align-items-center">
-                                    <div class="position-relative mb-3">
-                                        <div
-                                            class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
-                                            <i class="fa-solid fa-user-graduate fs-1"></i>
-                                            <img src="./assets/student/5.jpeg"
-                                                alt="Placed student - Full Stack Developer"
-                                                class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
-                                                onerror="this.style.display='none';">
+                                  <!-- Achiever 1 -->
+                                <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
+                                    style="width: 265px;">
+                                    <div class="card-body p-4 d-flex flex-column align-items-center">
+                                        <div class="position-relative mb-3">
+                                            <div class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
+                                                <i class="fa-solid fa-user-graduate fs-1"></i>
+                                                <img src="./assets/student/5.jpeg" alt="Placed student - Full Stack Developer"
+                                                    class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
+                                                    onerror="this.style.display='none';">
+                                            </div>
+                                            <span
+                                                class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
+                                                style="font-size:0.65rem;">
+                                                <i class="fa-solid fa-check"></i> Placed
+                                            </span>
                                         </div>
+                                        <h5 class="fw-bold mb-1">Dhanashree Dhamale</h5>
                                         <span
-                                            class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
-                                            style="font-size:0.65rem;">
-                                            <i class="fa-solid fa-check"></i> Placed
+                                            class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
+                                             Technical Support Engineer L1
                                         </span>
-                                    </div>
-                                    <h5 class="fw-bold mb-1">Student Name</h5>
-                                    <span
-                                        class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
-                                        Full Stack Developer
-                                    </span>
-                                    <div class="small fw-semibold text-dark mb-2">
-                                        <i class="fa-solid fa-building text-danger me-1"></i> Company Name
-                                    </div>
-                                    <p class="text-secondary small fst-italic mb-3">
-                                        "Add placed student photo, company &amp; short success story here."
-                                    </p>
-                                    <div class="mt-auto pt-2 border-top w-100 small text-secondary">
-                                        <i class="fa-solid fa-briefcase text-danger me-1"></i> Package / Batch
+                                        <div class="small fw-semibold text-dark mb-2">
+                                            <i class="fa-solid fa-building text-danger me-1"></i> Milesweb Internet Services Pvt. Ltd.
+                                        </div>
+                                        <p class="text-secondary small fst-italic mb-3">
+                                            "Through live technical exercises and guided preparation, Dhanashree secured an L1 support engineering role at Milesweb."
+                                        </p>
+                                        <div class="mt-auto pt-2 border-top w-100 small text-secondary">
+                                            <i class="fa-solid fa-briefcase text-danger me-1"></i> Technical Support Career Course
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <!-- Achiever 1 -->
-                            <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
-                                style="width: 265px;">
-                                <div class="card-body p-4 d-flex flex-column align-items-center">
-                                    <div class="position-relative mb-3">
-                                        <div
-                                            class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
-                                            <i class="fa-solid fa-user-graduate fs-1"></i>
-                                            <img src="./assets/student/6.jpeg"
-                                                alt="Placed student - Full Stack Developer"
-                                                class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
-                                                onerror="this.style.display='none';">
+                                  <!-- Achiever 1 -->
+                                <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
+                                    style="width: 265px;">
+                                    <div class="card-body p-4 d-flex flex-column align-items-center">
+                                        <div class="position-relative mb-3">
+                                            <div class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
+                                                <i class="fa-solid fa-user-graduate fs-1"></i>
+                                                <img src="./assets/student/6.jpeg" alt="Placed student - Full Stack Developer"
+                                                    class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
+                                                    onerror="this.style.display='none';">
+                                            </div>
+                                            <span
+                                                class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
+                                                style="font-size:0.65rem;">
+                                                <i class="fa-solid fa-check"></i> Placed
+                                            </span>
                                         </div>
+                                        <h5 class="fw-bold mb-1">Akash Khaire</h5>
                                         <span
-                                            class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
-                                            style="font-size:0.65rem;">
-                                            <i class="fa-solid fa-check"></i> Placed
+                                            class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
+                                            Technical Support Engineer L1
                                         </span>
-                                    </div>
-                                    <h5 class="fw-bold mb-1">Student Name</h5>
-                                    <span
-                                        class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
-                                        Full Stack Developer
-                                    </span>
-                                    <div class="small fw-semibold text-dark mb-2">
-                                        <i class="fa-solid fa-building text-danger me-1"></i> Company Name
-                                    </div>
-                                    <p class="text-secondary small fst-italic mb-3">
-                                        "Add placed student photo, company &amp; short success story here."
-                                    </p>
-                                    <div class="mt-auto pt-2 border-top w-100 small text-secondary">
-                                        <i class="fa-solid fa-briefcase text-danger me-1"></i> Package / Batch
+                                        <div class="small fw-semibold text-dark mb-2">
+                                            <i class="fa-solid fa-building text-danger me-1"></i>Impact Network Solution Pvt. Ltd.
+                                        </div>
+                                        <p class="text-secondary small fst-italic mb-3">
+                                            "Akash developed practical troubleshooting skills and industry readiness before joining Impact Network Solution as an L1 engineer."
+                                        </p>
+                                        <div class="mt-auto pt-2 border-top w-100 small text-secondary">
+                                            <i class="fa-solid fa-briefcase text-danger me-1"></i> Technical Support Career Courses
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <!-- Achiever 1 -->
-                            <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
-                                style="width: 265px;">
-                                <div class="card-body p-4 d-flex flex-column align-items-center">
-                                    <div class="position-relative mb-3">
-                                        <div
-                                            class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
-                                            <i class="fa-solid fa-user-graduate fs-1"></i>
-                                            <img src="./assets/student/7.jpeg"
-                                                alt="Placed student - Full Stack Developer"
-                                                class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
-                                                onerror="this.style.display='none';">
+                                  <!-- Achiever 1 -->
+                                <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
+                                    style="width: 265px;">
+                                    <div class="card-body p-4 d-flex flex-column align-items-center">
+                                        <div class="position-relative mb-3">
+                                            <div class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
+                                                <i class="fa-solid fa-user-graduate fs-1"></i>
+                                                <img src="./assets/student/7.jpeg" alt="Placed student - Full Stack Developer"
+                                                    class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
+                                                    onerror="this.style.display='none';">
+                                            </div>
+                                            <span
+                                                class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
+                                                style="font-size:0.65rem;">
+                                                <i class="fa-solid fa-check"></i> Placed
+                                            </span>
                                         </div>
+                                        <h5 class="fw-bold mb-1">Prathemesh Thorat </h5>
                                         <span
-                                            class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
-                                            style="font-size:0.65rem;">
-                                            <i class="fa-solid fa-check"></i> Placed
+                                            class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
+                                           Software Developer
                                         </span>
-                                    </div>
-                                    <h5 class="fw-bold mb-1">Student Name</h5>
-                                    <span
-                                        class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
-                                        Full Stack Developer
-                                    </span>
-                                    <div class="small fw-semibold text-dark mb-2">
-                                        <i class="fa-solid fa-building text-danger me-1"></i> Company Name
-                                    </div>
-                                    <p class="text-secondary small fst-italic mb-3">
-                                        "Add placed student photo, company &amp; short success story here."
-                                    </p>
-                                    <div class="mt-auto pt-2 border-top w-100 small text-secondary">
-                                        <i class="fa-solid fa-briefcase text-danger me-1"></i> Package / Batch
+                                        <div class="small fw-semibold text-dark mb-2">
+                                            <i class="fa-solid fa-building text-danger me-1"></i> TCS , Pune 
+                                        </div>
+                                        <p class="text-secondary small fst-italic mb-3">
+                                            "Prathemesh applied project-based programming skills and interview preparation to begin his software-development career at TCS Pune."
+                                        </p>
+                                        <div class="mt-auto pt-2 border-top w-100 small text-secondary">
+                                            <i class="fa-solid fa-briefcase text-danger me-1"></i> Software Development Career Courses
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <!-- Achiever 1 -->
-                            <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
-                                style="width: 265px;">
-                                <div class="card-body p-4 d-flex flex-column align-items-center">
-                                    <div class="position-relative mb-3">
-                                        <div
-                                            class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
-                                            <i class="fa-solid fa-user-graduate fs-1"></i>
-                                            <img src="./assets/student/8.jpeg"
-                                                alt="Placed student - Full Stack Developer"
-                                                class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
-                                                onerror="this.style.display='none';">
+                                  <!-- Achiever 1 -->
+                                <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
+                                    style="width: 265px;">
+                                    <div class="card-body p-4 d-flex flex-column align-items-center">
+                                        <div class="position-relative mb-3">
+                                            <div class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
+                                                <i class="fa-solid fa-user-graduate fs-1"></i>
+                                                <img src="./assets/student/8.jpeg" alt="Placed student - Full Stack Developer"
+                                                    class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
+                                                    onerror="this.style.display='none';">
+                                            </div>
+                                            <span
+                                                class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
+                                                style="font-size:0.65rem;">
+                                                <i class="fa-solid fa-check"></i> Placed
+                                            </span>
                                         </div>
+                                        <h5 class="fw-bold mb-1">Atherva Dudhat</h5>
                                         <span
-                                            class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
-                                            style="font-size:0.65rem;">
-                                            <i class="fa-solid fa-check"></i> Placed
+                                            class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
+                                            Network Security & System Administrator 
                                         </span>
-                                    </div>
-                                    <h5 class="fw-bold mb-1">Student Name</h5>
-                                    <span
-                                        class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
-                                        Full Stack Developer
-                                    </span>
-                                    <div class="small fw-semibold text-dark mb-2">
-                                        <i class="fa-solid fa-building text-danger me-1"></i> Company Name
-                                    </div>
-                                    <p class="text-secondary small fst-italic mb-3">
-                                        "Add placed student photo, company &amp; short success story here."
-                                    </p>
-                                    <div class="mt-auto pt-2 border-top w-100 small text-secondary">
-                                        <i class="fa-solid fa-briefcase text-danger me-1"></i> Package / Batch
+                                        <div class="small fw-semibold text-dark mb-2">
+                                            <i class="fa-solid fa-building text-danger me-1"></i> Ten Infotech Pvt. Ltd.
+                                        </div>
+                                        <p class="text-secondary small fst-italic mb-3">
+                                            "Atherva mastered network, security, and system concepts in the lab, preparing him to support and protect infrastructure at Ten Infotech."
+                                        </p>
+                                        <div class="mt-auto pt-2 border-top w-100 small text-secondary">
+                                            <i class="fa-solid fa-briefcase text-danger me-1"></i> Network Support Career Courses
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <!-- Achiever 1 -->
-                            <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
-                                style="width: 265px;">
-                                <div class="card-body p-4 d-flex flex-column align-items-center">
-                                    <div class="position-relative mb-3">
-                                        <div
-                                            class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
-                                            <i class="fa-solid fa-user-graduate fs-1"></i>
-                                            <img src="./assets/student/9.jpeg"
-                                                alt="Placed student - Full Stack Developer"
-                                                class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
-                                                onerror="this.style.display='none';">
+                                  <!-- Achiever 1 -->
+                                <div class="card border rounded-4 shadow-sm card-hover text-center flex-shrink-0 text-wrap me-4"
+                                    style="width: 265px;">
+                                    <div class="card-body p-4 d-flex flex-column align-items-center">
+                                        <div class="position-relative mb-3">
+                                            <div class="achiever-photo d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-2 border-danger-subtle position-relative overflow-hidden">
+                                                <i class="fa-solid fa-user-graduate fs-1"></i>
+                                                <img src="./assets/student/9.jpeg" alt="Placed student - Full Stack Developer"
+                                                    class="position-absolute top-0 start-0 border border-2 border-danger-subtle"
+                                                    onerror="this.style.display='none';">
+                                            </div>
+                                            <span
+                                                class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
+                                                style="font-size:0.65rem;">
+                                                <i class="fa-solid fa-check"></i> Placed
+                                            </span>
                                         </div>
+                                        <h5 class="fw-bold mb-1">Amol Patole</h5>
                                         <span
-                                            class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-2 border-white px-2 py-1"
-                                            style="font-size:0.65rem;">
-                                            <i class="fa-solid fa-check"></i> Placed
+                                            class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
+                                            Network Support Engineer
                                         </span>
-                                    </div>
-                                    <h5 class="fw-bold mb-1">Student Name</h5>
-                                    <span
-                                        class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle mb-2">
-                                        Full Stack Developer
-                                    </span>
-                                    <div class="small fw-semibold text-dark mb-2">
-                                        <i class="fa-solid fa-building text-danger me-1"></i> Company Name
-                                    </div>
-                                    <p class="text-secondary small fst-italic mb-3">
-                                        "Add placed student photo, company &amp; short success story here."
-                                    </p>
-                                    <div class="mt-auto pt-2 border-top w-100 small text-secondary">
-                                        <i class="fa-solid fa-briefcase text-danger me-1"></i> Package / Batch
+                                        <div class="small fw-semibold text-dark mb-2">
+                                            <i class="fa-solid fa-building text-danger me-1"></i> VirR Enterprises
+                                        </div>
+                                        <p class="text-secondary small fst-italic mb-3">
+                                            "Amol used hands-on networking and troubleshooting practice to launch his career as a Network Support Engineer at VirR Enterprises."
+                                        </p>
+                                        <div class="mt-auto pt-2 border-top w-100 small text-secondary">
+                                            <i class="fa-solid fa-briefcase text-danger me-1"></i> Network Support Career Courses
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-
+                               
 
                         </div>
                     </div>
@@ -1287,11 +1269,8 @@
                         </ul>
                     </div>
                 </div>
-                <div
-                    class="border-top mt-4 pt-3 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 text-secondary small">
+                <div class="border-top mt-4 pt-3 text-center text-secondary small">
                     <span>© 2026 Netleap IT Training &amp; Solutions. All rights reserved.</span>
-                    <a href="admin.html" class="text-secondary text-decoration-none fw-medium"><i
-                            class="fa-solid fa-gauge-high text-danger me-1"></i>Admin Panel</a>
                 </div>
             </div>
         </footer>

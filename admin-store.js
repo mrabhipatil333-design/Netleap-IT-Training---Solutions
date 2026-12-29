@@ -133,6 +133,11 @@ const NetleapAPI = {
         }),
     deleteApplication: (id) => apiRequest('/applications/' + id, { method: 'DELETE' }),
 
+    // Students & Login Logs (Admin only)
+    getStudents: () => apiRequest('/students'),
+    deleteStudent: (id) => apiRequest('/students/' + id, { method: 'DELETE' }),
+    getLoginLogs: () => apiRequest('/login-logs'),
+
     // Demo Data
     resetDemoData: () => apiRequest('/seed', { method: 'POST' })
 };

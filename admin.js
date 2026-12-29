@@ -3,6 +3,7 @@
 const BUILT_IN_COURSES = 8;
 const BUILT_IN_EVENTS = 3;
 let allApps = [];
+let allStudents = [];
 let currentFilter = 'All';
 let overviewChart = null;
 let statusChart = null;
@@ -39,13 +40,16 @@ document.querySelectorAll('#adminTabs .nav-link').forEach((btn) => btn.addEventL
 /* Load everything from MongoDB */
 async function loadDashboard() {
     try {
-        const [courses, events, photos, apps] = await Promise.all([
+        const [courses, events, photos, apps, students, loginLogs] = await Promise.all([
             NetleapAPI.getCourses(),
             NetleapAPI.getEvents(),
             NetleapAPI.getGallery(),
-            NetleapAPI.getApplications()
+            NetleapAPI.getApplications(),
+            NetleapAPI.getStudents().catch(() => []),
+            NetleapAPI.getLoginLogs().catch(() => [])
         ]);
         allApps = apps;
+        allStudents = students;
 
         document.getElementById('kpiCourses').textContent = BUILT_IN_COURSES + courses.length;
         document.getElementById('kpiEvents').textContent = BUILT_IN_EVENTS + events.length;
@@ -57,19 +61,79 @@ async function loadDashboard() {
         document.getElementById('navEventsCount').textContent = events.length;
         document.getElementById('navGalleryCount').textContent = photos.length;
         document.getElementById('navAppsCount').textContent = apps.length;
+        const navUsers = document.getElementById('navUsersCount');
+        if (navUsers) navUsers.textContent = students.length;
 
         renderCourses(courses);
         renderEvents(events);
         renderGallery(photos);
         renderApplications();
-        renderCharts(courses, events, photos, apps);
+        renderStudents();
+        renderLoginLogs(loginLogs);
+        renderCharts(courses, events, photos, apps, students);
     } catch (err) {
         showMsg('Cannot connect to server! Start it using: npm start (MongoDB must be running).', 'danger');
     }
 }
 
+/* 5. Registered Students & Login Logs */
+function formatDateTime(dateStr) {
+    if (!dateStr) return '-';
+    return new Date(dateStr).toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit'
+    });
+}
+
+function renderStudents() {
+    const kpiStudents = document.getElementById('kpiStudents');
+    if (kpiStudents) kpiStudents.textContent = allStudents.length;
+
+    const body = document.getElementById('adminStudentsBody');
+    if (!body) return;
+    const q = (document.getElementById('studentSearch')?.value || '').toLowerCase();
+    const list = allStudents.filter((s) => `${s.name} ${s.email} ${s.phone}`.toLowerCase().includes(q));
+
+    body.innerHTML = list.length
+        ? list.map((s) => `
+            <tr>
+                <td class="ps-3 fw-semibold">${esc(s.name)}</td>
+                <td><a href="mailto:${esc(s.email)}" class="text-danger text-decoration-none">${esc(s.email)}</a></td>
+                <td class="text-nowrap">${esc(s.phone || '-')}</td>
+                <td><span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle">${s.loginCount || 0}</span></td>
+                <td class="text-nowrap">${formatDateTime(s.lastLoginAt)}</td>
+                <td class="text-nowrap">${formatDate(s.createdAt)}</td>
+                <td class="text-end pe-3">
+                    <button class="btn btn-outline-danger btn-sm rounded-3" title="Delete student" onclick="removeItem('student','${s._id}')">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            </tr>`).join('')
+        : '<tr><td colspan="7" class="text-center text-secondary py-4">No registered students yet.</td></tr>';
+}
+
+function renderLoginLogs(logs) {
+    const kpiLogs = document.getElementById('kpiLoginLogs');
+    if (kpiLogs) kpiLogs.textContent = logs.length;
+    const kpiAdmin = document.getElementById('kpiAdminLogins');
+    if (kpiAdmin) kpiAdmin.textContent = logs.filter((l) => l.userType === 'admin').length;
+
+    const body = document.getElementById('adminLoginLogsBody');
+    if (!body) return;
+    body.innerHTML = logs.length
+        ? logs.map((l) => `
+            <tr>
+                <td class="ps-3 fw-semibold">${esc(l.name || '-')}</td>
+                <td>${esc(l.identifier)}</td>
+                <td><span class="badge rounded-pill ${l.userType === 'admin' ? 'bg-danger text-white' : 'bg-light text-dark border'}">${l.userType === 'admin' ? 'Admin' : 'Student'}</span></td>
+                <td><span class="badge rounded-pill ${l.action === 'Register' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle'}">${esc(l.action)}</span></td>
+                <td class="text-nowrap text-secondary">${esc(l.ip || '-')}</td>
+                <td class="text-nowrap">${formatDateTime(l.createdAt)}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" class="text-center text-secondary py-4">No register/login activity yet.</td></tr>';
+}
+
 /* 0. Live Overview Charts (Chart.js) */
-function renderCharts(courses, events, photos, apps) {
+function renderCharts(courses, events, photos, apps, students = []) {
     if (typeof Chart === 'undefined') return;
 
     const totalCourses = BUILT_IN_COURSES + courses.length;
@@ -97,12 +161,14 @@ function renderCharts(courses, events, photos, apps) {
             type: 'bar',
             data: {
                 labels: isSmall
-                    ? ['Courses', 'Events', 'Photos', 'Interns', 'Inquiries']
-                    : ['Courses', 'Events', 'Photos', 'Internships', 'Inquiries'],
+                    ? ['Courses', 'Events', 'Photos', 'Interns', 'Users']
+                    : ['Courses', 'Events', 'Photos', 'Internships', 'Inquiries', 'Students'],
                 datasets: [{
                     label: 'Count',
-                    data: [totalCourses, totalEvents, photos.length, internshipCount, inquiryCount],
-                    backgroundColor: [grad, '#B82A2E', '#D9383A', '#8B1E24', '#E86C6E'],
+                    data: isSmall
+                        ? [totalCourses, totalEvents, photos.length, internshipCount, students.length]
+                        : [totalCourses, totalEvents, photos.length, internshipCount, inquiryCount, students.length],
+                    backgroundColor: [grad, '#B82A2E', '#D9383A', '#8B1E24', '#E86C6E', '#6E161B'],
                     borderRadius: 10,
                     maxBarThickness: isSmall ? 30 : 44
                 }]
@@ -267,39 +333,41 @@ function renderApplications() {
     });
 
     const rowHtml = (a) => `
-        <tr>
+        <tr role="button" onclick="showAppDetail('${a._id}')" title="Click to view full details">
             <td class="ps-3"><div class="fw-semibold">${esc(a.name)}</div><small class="text-secondary">${esc(a.email)}</small></td>
             <td><span class="badge rounded-pill ${a.type === 'Internship' ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-light text-dark border'}">${esc(a.type)}</span></td>
             <td>${esc(a.topic)}</td>
-            <td>${esc(a.phone || '-')}</td>
+            <td class="text-nowrap">${a.duration ? `<span class="badge rounded-pill bg-light text-dark border">${esc(a.duration)}</span>` : '<span class="text-muted">-</span>'}</td>
+            <td class="text-nowrap">${esc(a.phone || '-')}</td>
             <td class="text-nowrap">${formatDate(a.createdAt)}</td>
-            <td>
+            <td onclick="event.stopPropagation()">
                 <select class="form-select form-select-sm" style="min-width:110px" onchange="changeStatus('${a._id}', this.value)">
                     <option ${a.status === 'New' ? 'selected' : ''}>New</option>
                     <option ${a.status === 'Contacted' ? 'selected' : ''}>Contacted</option>
                     <option ${a.status === 'Approved' ? 'selected' : ''}>Approved</option>
                 </select>
             </td>
-            <td class="text-end pe-3 text-nowrap">
-                <button class="btn btn-outline-secondary btn-sm rounded-3 me-1" onclick="showAppDetail('${a._id}')"><i class="fa-solid fa-eye"></i></button>
-                <button class="btn btn-outline-danger btn-sm rounded-3" onclick="removeItem('app','${a._id}')"><i class="fa-solid fa-trash"></i></button>
+            <td class="text-end pe-3 text-nowrap" onclick="event.stopPropagation()">
+                <button class="btn btn-outline-secondary btn-sm rounded-3 me-1" title="View full details" onclick="showAppDetail('${a._id}')"><i class="fa-solid fa-eye"></i></button>
+                <button class="btn btn-outline-danger btn-sm rounded-3" title="Delete" onclick="removeItem('app','${a._id}')"><i class="fa-solid fa-trash"></i></button>
             </td>
         </tr>`;
 
     document.getElementById('adminAppsBody').innerHTML = list.length
         ? list.map(rowHtml).join('')
-        : '<tr><td colspan="7" class="text-center text-secondary py-4">No applications found.</td></tr>';
+        : '<tr><td colspan="8" class="text-center text-secondary py-4">No applications found.</td></tr>';
 
     document.getElementById('recentAppsBody').innerHTML = allApps.length
         ? allApps.slice(0, 5).map((a) => `
-            <tr>
+            <tr role="button" onclick="showAppDetail('${a._id}')" title="Click to view full details">
                 <td class="ps-3 fw-semibold">${esc(a.name)}</td>
                 <td><span class="badge rounded-pill ${a.type === 'Internship' ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-light text-dark border'}">${esc(a.type)}</span></td>
                 <td>${esc(a.topic)}</td>
-                <td>${esc(a.phone || '-')}</td>
+                <td class="text-nowrap">${a.duration ? `<span class="badge rounded-pill bg-light text-dark border">${esc(a.duration)}</span>` : '<span class="text-muted">-</span>'}</td>
+                <td class="text-nowrap">${esc(a.phone || '-')}</td>
                 <td><span class="badge rounded-pill bg-light text-dark border">${esc(a.status)}</span></td>
             </tr>`).join('')
-        : '<tr><td colspan="5" class="text-center text-secondary py-4">No applications yet.</td></tr>';
+        : '<tr><td colspan="6" class="text-center text-secondary py-4">No applications yet.</td></tr>';
 }
 
 /* Delete helper */
@@ -310,6 +378,7 @@ async function removeItem(type, id) {
         if (type === 'event') await NetleapAPI.deleteEvent(id);
         if (type === 'photo') await NetleapAPI.deletePhoto(id);
         if (type === 'app') await NetleapAPI.deleteApplication(id);
+        if (type === 'student') await NetleapAPI.deleteStudent(id);
         showMsg('Deleted from MongoDB.', 'secondary');
         loadDashboard();
     } catch (err) {
@@ -327,19 +396,44 @@ async function changeStatus(id, status) {
     }
 }
 
-/* View full application details modal */
+/* View full application details modal (shows EVERY submitted field cleanly) */
 function showAppDetail(id) {
     const a = allApps.find((item) => item._id === id);
     if (!a) return;
-    const fields = [
-        ['Type', a.type], ['Name', a.name], ['Email', a.email], ['Phone', a.phone],
-        ['Course / Domain', a.topic], ['College', a.college], ['Duration', a.duration],
-        ['Branch', a.branch], ['Status', a.status], ['Date', formatDate(a.createdAt)], ['Message', a.message]
-    ].filter((f) => f[1]);
 
-    document.getElementById('appDetailBody').innerHTML = '<dl class="row mb-0 small">' +
-        fields.map(([k, v]) => `<dt class="col-4 text-secondary mb-2">${esc(k)}</dt><dd class="col-8 fw-medium mb-2">${esc(v)}</dd>`).join('') +
-        '</dl>';
+    const statusClass =
+        a.status === 'Approved' ? 'bg-success-subtle text-success border-success-subtle' :
+        a.status === 'Contacted' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' :
+        'bg-danger-subtle text-danger border-danger-subtle';
+
+    const submittedAt = a.createdAt
+        ? new Date(a.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+        : '-';
+
+    const rows = [
+        ['Full Name', esc(a.name || '-')],
+        ['Email', a.email ? `<a href="mailto:${esc(a.email)}" class="text-danger text-decoration-none">${esc(a.email)}</a>` : '-'],
+        ['Phone', a.phone ? `<a href="tel:${esc(a.phone)}" class="text-dark text-decoration-none fw-semibold">${esc(a.phone)}</a>` : '-'],
+        ['Domain / Course', esc(a.topic || '-')],
+        ['Duration', a.duration ? `<span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">${esc(a.duration)}</span>` : '<span class="text-muted">Not specified</span>'],
+        ['Branch / Mode', esc(a.branch || '-')],
+        ['College / University', esc(a.college || '-')],
+        ['Submitted On', esc(submittedAt)]
+    ];
+
+    document.getElementById('appDetailBody').innerHTML = `
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 border-bottom">
+            <span class="badge rounded-pill ${a.type === 'Internship' ? 'bg-danger text-white' : 'bg-light text-dark border'} px-3 py-2">${esc(a.type)}</span>
+            <span class="badge rounded-pill border ${statusClass} px-3 py-2">${esc(a.status)}</span>
+        </div>
+        <dl class="row mb-0 small g-2">
+            ${rows.map(([k, v]) => `<dt class="col-5 col-sm-4 text-secondary">${esc(k)}</dt><dd class="col-7 col-sm-8 fw-medium mb-1 text-break">${v}</dd>`).join('')}
+        </dl>
+        <div class="mt-3 pt-3 border-top">
+            <div class="small fw-semibold text-secondary mb-1">Message / Details</div>
+            <div class="bg-light border rounded-3 p-3 small text-dark" style="white-space: pre-wrap;">${esc(a.message || 'No message provided.')}</div>
+        </div>`;
+
     bootstrap.Modal.getOrCreateInstance(document.getElementById('appDetailModal')).show();
 }
 
@@ -406,6 +500,7 @@ document.querySelectorAll('.app-filter').forEach((btn) => {
     });
 });
 document.getElementById('appSearch').addEventListener('input', renderApplications);
+document.getElementById('studentSearch')?.addEventListener('input', renderStudents);
 
 /* ==================== AUTHENTICATION UI ==================== */
 const authLoadingEl = document.getElementById('authLoading');

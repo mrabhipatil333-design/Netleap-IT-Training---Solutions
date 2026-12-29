@@ -92,9 +92,9 @@ const CUSTOM_FAQS = [
             '**Netleap IT Training & Solutions** offers industry-oriented IT training, practical labs, live projects, internships, and globally recognized certifications.\nWe focus on **Practical Training, Expert Guidance, and Live Projects**.\n\nVisit: [About Page](about.html)'
     },
     {
-        keywords: ['admin', 'admin panel', 'dashboard'],
+        keywords: ['admin', 'admin panel', 'dashboard', 'login'],
         reply:
-            'The **Admin Dashboard** is used to manage courses, events, gallery photos, and view submitted applications in MongoDB.\n\nVisit: [Admin Panel](admin.html)'
+            'Click the **Login** button in the top menu, select the **Admin** role, and sign in with your authorized credentials to manage courses, events, gallery photos, and applications.'
     },
     {
         keywords: ['demo video', 'watch demo', 'netleap video'],

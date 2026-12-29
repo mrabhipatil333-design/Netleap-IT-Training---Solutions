@@ -6,7 +6,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const multer = require('multer');
-const { Course, Event, Gallery, Application, Admin, AdminSession } = require('./models');
+const { Course, Event, Gallery, Application, Admin, AdminSession, Student, LoginLog } = require('./models');
 const { OFF_TOPIC_REPLY, BUILT_IN_COURSES, INTERNSHIPS, CUSTOM_FAQS } = require('./chatbot-knowledge');
 
 const app = express();
@@ -666,6 +666,14 @@ app.post('/api/auth/login', async (req, res) => {
             expiresAt
         });
 
+        await LoginLog.create({
+            userType: 'admin',
+            action: 'Login',
+            name: admin.name || 'Admin',
+            identifier: admin.email || admin.username,
+            ip
+        }).catch(() => {});
+
         setSessionCookie(res, token);
         res.json({
             ok: true,
@@ -691,6 +699,182 @@ app.post('/api/auth/logout', async (req, res) => {
     } catch (_) {}
     clearSessionCookie(res);
     res.json({ ok: true });
+});
+
+/* Unified Auto-Role Login (detects Admin vs Student automatically) */
+app.post('/api/auth/unified-login', async (req, res) => {
+    try {
+        const ip = getClientIp(req);
+        if (isLoginRateLimited(ip)) {
+            return res.status(429).json({ error: 'Too many failed login attempts. Try again in 15 minutes.' });
+        }
+
+        const rawId = String(req.body.loginId || req.body.email || req.body.username || '').trim().toLowerCase();
+        const password = String(req.body.password || '');
+
+        if (!rawId || !password) {
+            return res.status(400).json({ error: 'Email/Username and password are required.' });
+        }
+
+        // 1. Check Admin first
+        const admin = await Admin.findOne({
+            $or: [{ username: rawId }, { email: rawId }]
+        });
+        if (admin && verifyPassword(password, admin.passwordHash)) {
+            clearLoginFailures(ip);
+            const token = crypto.randomBytes(32).toString('hex');
+            const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+
+            await AdminSession.create({
+                tokenHash: hashToken(token),
+                adminId: admin._id,
+                expiresAt
+            });
+
+            await LoginLog.create({
+                userType: 'admin',
+                action: 'Login',
+                name: admin.name || 'Admin',
+                identifier: admin.email || admin.username,
+                ip
+            }).catch(() => {});
+
+            setSessionCookie(res, token);
+            return res.json({
+                ok: true,
+                role: 'admin',
+                token,
+                user: publicAdminProfile(admin),
+                expiresAt
+            });
+        }
+
+        // 2. Check Student account
+        const student = await Student.findOne({ email: rawId });
+        if (student && verifyPassword(password, student.passwordHash)) {
+            clearLoginFailures(ip);
+            student.loginCount = (student.loginCount || 0) + 1;
+            student.lastLoginAt = new Date();
+            await student.save().catch(() => {});
+            await LoginLog.create({
+                userType: 'student',
+                action: 'Login',
+                name: student.name,
+                identifier: student.email,
+                ip
+            }).catch(() => {});
+            return res.json({
+                ok: true,
+                role: 'student',
+                user: {
+                    id: student._id,
+                    name: student.name,
+                    email: student.email,
+                    phone: student.phone,
+                    role: 'student'
+                }
+            });
+        }
+
+        recordLoginFailure(ip);
+        return res.status(401).json({ error: 'Invalid email/username or password.' });
+    } catch (err) {
+        res.status(500).json({ error: err.message || 'Login failed.' });
+    }
+});
+
+/* Shared Validation Helpers */
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+const PHONE_REGEX = /^[6-9]\d{9}$/;
+const STRONG_PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+/* Student Registration (stored permanently in MongoDB) */
+app.post('/api/students/register', async (req, res) => {
+    try {
+        const name = String(req.body.name || '').trim();
+        const email = String(req.body.email || '').trim().toLowerCase();
+        const phone = String(req.body.phone || '').trim();
+        const password = String(req.body.password || '');
+
+        if (!name || name.length < 2) {
+            return res.status(400).json({ error: 'Please enter your valid full name (at least 2 characters).' });
+        }
+        if (!EMAIL_REGEX.test(email)) {
+            return res.status(400).json({ error: 'Please enter a valid email address.' });
+        }
+        if (phone && !PHONE_REGEX.test(phone)) {
+            return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number starting with 6–9.' });
+        }
+        if (!STRONG_PASSWORD_REGEX.test(password)) {
+            return res.status(400).json({ error: 'Password must be 8+ characters with uppercase, lowercase, number & special character.' });
+        }
+
+        const existing = await Student.findOne({ email });
+        if (existing) {
+            return res.status(409).json({ error: 'An account with this email already exists. Please sign in.' });
+        }
+
+        const student = await Student.create({
+            name,
+            email,
+            phone,
+            passwordHash: hashPassword(password),
+            role: 'student',
+            loginCount: 1,
+            lastLoginAt: new Date()
+        });
+
+        await LoginLog.create({
+            userType: 'student',
+            action: 'Register',
+            name: student.name,
+            identifier: student.email,
+            ip: getClientIp(req)
+        }).catch(() => {});
+
+        res.status(201).json({
+            ok: true,
+            role: 'student',
+            user: {
+                id: student._id,
+                name: student.name,
+                email: student.email,
+                phone: student.phone,
+                role: 'student'
+            }
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message || 'Registration failed.' });
+    }
+});
+
+/* ==================== STUDENTS & LOGIN LOGS API (Admin only) ==================== */
+app.get('/api/students', requireAdmin, async (req, res) => {
+    try {
+        const list = await Student.find().select('-passwordHash').sort({ createdAt: -1 });
+        res.json(list);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.delete('/api/students/:id', requireAdmin, async (req, res) => {
+    try {
+        const deleted = await Student.findByIdAndDelete(req.params.id);
+        if (!deleted) return res.status(404).json({ error: 'Student not found' });
+        res.json({ ok: true });
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+app.get('/api/login-logs', requireAdmin, async (req, res) => {
+    try {
+        const logs = await LoginLog.find().sort({ createdAt: -1 }).limit(100);
+        res.json(logs);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
 
 /* ==================== COURSES API ==================== */
@@ -817,6 +1001,14 @@ app.get('/api/applications', requireAdmin, async (req, res) => {
 
 app.post('/api/applications', async (req, res) => {
     try {
+        const email = String(req.body.email || '').trim();
+        const phone = String(req.body.phone || '').trim();
+        if (email && !EMAIL_REGEX.test(email)) {
+            return res.status(400).json({ error: 'Please enter a valid email address.' });
+        }
+        if (phone && !PHONE_REGEX.test(phone)) {
+            return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number starting with 6–9.' });
+        }
         const appEntry = await Application.create(req.body);
         res.status(201).json(appEntry);
     } catch (err) {

@@ -351,4 +351,332 @@
             }).observe(mainEl, { childList: true, subtree: true });
         }
     })();
+
+    /* Unified Auto-Role Login & Student Register Modal (no manual role dropdown!) */
+    (function initUnifiedLogin() {
+        const API_ROOT =
+            window.location.protocol === 'file:' || (window.location.port && window.location.port !== '5000')
+                ? 'http://localhost:5000/api'
+                : '/api';
+        const ADMIN_TOKEN_KEY = 'netleap_admin_token';
+        const USER_SESSION_KEY = 'nl_student_user';
+
+        const modalHost = document.createElement('div');
+        modalHost.innerHTML = `
+            <div class="modal fade" id="nlLoginModal" tabindex="-1" aria-labelledby="nlLoginModalTitle" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+                    <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+                        <div class="modal-header bg-danger text-white border-0 py-3 px-4">
+                            <div>
+                                <h5 class="modal-title fw-bold mb-0" id="nlLoginModalTitle">
+                                    <i class="fa-solid fa-right-to-bracket me-2"></i>Netleap Account
+                                </h5>
+                                <small class="opacity-75" id="nlModalSubtitle">Sign in or register to continue</small>
+                            </div>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+
+                        <div class="modal-body p-4 bg-white">
+                            <!-- Logged-in Student Summary -->
+                            <div id="nlStudentActiveBox" class="d-none text-center py-2">
+                                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger border border-danger-subtle mb-3" style="width:60px;height:60px;">
+                                    <i class="fa-solid fa-user-graduate fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1" id="nlStudentWelcomeName">Welcome!</h6>
+                                <p class="small text-secondary mb-3" id="nlStudentWelcomeEmail"></p>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a href="Courses.html" class="btn btn-danger btn-sm rounded-pill px-3 fw-semibold">Explore Courses</a>
+                                    <button type="button" id="nlStudentLogoutBtn" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">Logout</button>
+                                </div>
+                            </div>
+
+                            <!-- Auth Tabs (Login / Register — Role Detected Automatically) -->
+                            <div id="nlLoginFormsWrap">
+                                <div class="d-flex gap-2 bg-light p-1 rounded-pill border mb-3" role="tablist">
+                                    <button type="button" id="nlTabLogin" class="btn btn-sm btn-danger rounded-pill fw-semibold flex-fill">Login</button>
+                                    <button type="button" id="nlTabRegister" class="btn btn-sm text-dark rounded-pill fw-semibold flex-fill">Register</button>
+                                </div>
+
+                                <div id="nlLoginAlert" class="alert alert-danger small rounded-3 py-2 d-none" role="alert"></div>
+
+                                <!-- Unified Login Form (Auto detects Student or Admin) -->
+                                <form id="nlAutoLoginForm" novalidate>
+                                    <div class="mb-3">
+                                        <label for="nlLoginId" class="form-label small fw-semibold">Email or Username</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light"><i class="fa-solid fa-user text-danger"></i></span>
+                                            <input type="text" id="nlLoginId" class="form-control" autocomplete="username" placeholder="Enter your email or username" required>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="nlLoginPass" class="form-label small fw-semibold">Password</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-danger"></i></span>
+                                            <input type="password" id="nlLoginPass" class="form-control" autocomplete="current-password" placeholder="Enter your password" required>
+                                            <button type="button" id="nlToggleLoginPass" class="btn btn-outline-secondary" aria-label="Show password">
+                                                <i class="fa-regular fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button type="submit" id="nlLoginSubmitBtn" class="btn btn-danger w-100 rounded-pill fw-semibold py-2">
+                                        <i class="fa-solid fa-right-to-bracket me-2"></i>Login
+                                    </button>
+                                    <div class="text-center mt-3 small text-secondary">
+                                        New student?
+                                        <button type="button" id="nlGoRegisterLink" class="btn btn-link btn-sm text-danger fw-semibold text-decoration-none p-0">Register here</button>
+                                    </div>
+                                    <button type="button" class="btn btn-link btn-sm text-secondary text-decoration-none w-100 mt-1" data-bs-dismiss="modal">
+                                        Skip for now &amp; browse website
+                                    </button>
+                                </form>
+
+                                <!-- Student Registration Form (Saved in MongoDB) -->
+                                <form id="nlRegisterForm" class="d-none" novalidate>
+                                    <div class="mb-2">
+                                        <label for="nlRegName" class="form-label small fw-semibold">Full Name <span class="text-danger">*</span></label>
+                                        <input type="text" id="nlRegName" class="form-control rounded-3" placeholder="Enter your full name" required>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label for="nlRegEmail" class="form-label small fw-semibold">Email Address <span class="text-danger">*</span></label>
+                                        <input type="email" id="nlRegEmail" class="form-control rounded-3" placeholder="you@example.com" required>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label for="nlRegPhone" class="form-label small fw-semibold">Mobile Number (Optional)</label>
+                                        <input type="tel" id="nlRegPhone" class="form-control rounded-3" placeholder="10-digit mobile (starts with 6–9)" maxlength="10" inputmode="numeric">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="nlRegPass" class="form-label small fw-semibold">Create Password <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="password" id="nlRegPass" class="form-control" autocomplete="new-password" placeholder="Min 8 chars (A-Z, a-z, 0-9, @#$)" required>
+                                            <button type="button" id="nlToggleRegPass" class="btn btn-outline-secondary" aria-label="Show password">
+                                                <i class="fa-regular fa-eye"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text" style="font-size:0.7rem;">Use 8+ characters with uppercase, lowercase, number &amp; special symbol.</div>
+                                    </div>
+                                    <button type="submit" id="nlRegSubmitBtn" class="btn btn-danger w-100 rounded-pill fw-semibold py-2">
+                                        <i class="fa-solid fa-user-plus me-2"></i>Create Student Account
+                                    </button>
+                                    <div class="text-center mt-3 small text-secondary">
+                                        Already have an account?
+                                        <button type="button" id="nlGoLoginLink" class="btn btn-link btn-sm text-danger fw-semibold text-decoration-none p-0">Login here</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modalHost);
+
+        const tabLogin = document.getElementById('nlTabLogin');
+        const tabRegister = document.getElementById('nlTabRegister');
+        const loginForm = document.getElementById('nlAutoLoginForm');
+        const regForm = document.getElementById('nlRegisterForm');
+        const alertBox = document.getElementById('nlLoginAlert');
+        const activeBox = document.getElementById('nlStudentActiveBox');
+        const formsWrap = document.getElementById('nlLoginFormsWrap');
+        const subtitle = document.getElementById('nlModalSubtitle');
+
+        const loginPass = document.getElementById('nlLoginPass');
+        const toggleLoginPass = document.getElementById('nlToggleLoginPass');
+        const loginSubmitBtn = document.getElementById('nlLoginSubmitBtn');
+
+        const regPass = document.getElementById('nlRegPass');
+        const toggleRegPass = document.getElementById('nlToggleRegPass');
+        const regSubmitBtn = document.getElementById('nlRegSubmitBtn');
+
+        function setAlert(msg, type = 'danger') {
+            if (!msg) {
+                alertBox.classList.add('d-none');
+                alertBox.textContent = '';
+                return;
+            }
+            alertBox.className = `alert alert-${type} small rounded-3 py-2`;
+            alertBox.textContent = msg;
+        }
+
+        function switchMode(mode) {
+            setAlert('');
+            const isReg = mode === 'register';
+            loginForm.classList.toggle('d-none', isReg);
+            regForm.classList.toggle('d-none', !isReg);
+            tabLogin.classList.toggle('btn-danger', !isReg);
+            tabLogin.classList.toggle('text-dark', isReg);
+            tabRegister.classList.toggle('btn-danger', isReg);
+            tabRegister.classList.toggle('text-dark', !isReg);
+            subtitle.textContent = isReg
+                ? 'Register as a new student'
+                : 'Sign in — your role is detected automatically';
+        }
+
+        function getStudent() {
+            try {
+                const raw = sessionStorage.getItem(USER_SESSION_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function syncNavbarButton() {
+            const student = getStudent();
+            document.querySelectorAll('.nl-login-trigger').forEach((btn) => {
+                if (student && student.name) {
+                    const first = escapeHtml(String(student.name).trim().split(/\s+/)[0]);
+                    btn.innerHTML = `<i class="fa-solid fa-user-graduate me-1 small"></i> Hi, ${first}`;
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-1 small"></i> Login';
+                }
+            });
+        }
+
+        function syncModalState() {
+            const student = getStudent();
+            setAlert('');
+            if (student) {
+                formsWrap.classList.add('d-none');
+                activeBox.classList.remove('d-none');
+                subtitle.textContent = 'Signed in as Student';
+                document.getElementById('nlStudentWelcomeName').textContent = `Welcome, ${student.name}!`;
+                document.getElementById('nlStudentWelcomeEmail').textContent = student.email || '';
+            } else {
+                activeBox.classList.add('d-none');
+                formsWrap.classList.remove('d-none');
+                switchMode('login');
+            }
+        }
+
+        document.getElementById('nlLoginModal').addEventListener('show.bs.modal', syncModalState);
+        tabLogin.addEventListener('click', () => switchMode('login'));
+        tabRegister.addEventListener('click', () => switchMode('register'));
+        document.getElementById('nlGoRegisterLink').addEventListener('click', () => switchMode('register'));
+        document.getElementById('nlGoLoginLink').addEventListener('click', () => switchMode('login'));
+
+        function bindEye(btn, input) {
+            btn.addEventListener('click', () => {
+                const isPw = input.type === 'password';
+                input.type = isPw ? 'text' : 'password';
+                btn.innerHTML = isPw ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+            });
+        }
+        bindEye(toggleLoginPass, loginPass);
+        bindEye(toggleRegPass, regPass);
+
+        // Unified auto-role login
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            setAlert('');
+            const loginId = document.getElementById('nlLoginId').value.trim();
+            const password = loginPass.value;
+            if (!loginId || !password) {
+                setAlert('Please enter your email/username and password.');
+                return;
+            }
+            loginSubmitBtn.disabled = true;
+            loginSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
+            try {
+                const res = await fetch(API_ROOT + '/auth/unified-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ loginId, password })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(data.error || 'Invalid email/username or password.');
+                }
+
+                if (data.role === 'admin') {
+                    if (data.token) {
+                        try { localStorage.setItem(ADMIN_TOKEN_KEY, data.token); } catch (_) {}
+                    }
+                    window.location.href = 'admin.html';
+                    return;
+                }
+
+                // Automatically logged in as Student
+                try { sessionStorage.setItem(USER_SESSION_KEY, JSON.stringify(data.user)); } catch (_) {}
+                loginForm.reset();
+                syncNavbarButton();
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('nlLoginModal')).hide();
+            } catch (err) {
+                setAlert(err.message || 'Sign in failed. Please check your credentials.');
+            } finally {
+                loginSubmitBtn.disabled = false;
+                loginSubmitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-2"></i>Login';
+            }
+        });
+
+        // Digits only while typing mobile number
+        const regPhoneInput = document.getElementById('nlRegPhone');
+        regPhoneInput.addEventListener('input', () => {
+            regPhoneInput.value = regPhoneInput.value.replace(/\D/g, '').slice(0, 10);
+        });
+
+        // Student registration saved in MongoDB (with strict Mobile, Email & Password validation)
+        regForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            setAlert('');
+            const name = document.getElementById('nlRegName').value.trim();
+            const email = document.getElementById('nlRegEmail').value.trim().toLowerCase();
+            const phone = regPhoneInput.value.trim();
+            const password = regPass.value;
+
+            const emailRe = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+            const phoneRe = /^[6-9]\d{9}$/;
+            const strongPassRe = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+            if (!name || name.length < 2) {
+                setAlert('Please enter your valid full name (at least 2 characters).');
+                return;
+            }
+            if (!emailRe.test(email)) {
+                setAlert('Please enter a valid email address (e.g. name@gmail.com).');
+                return;
+            }
+            if (phone && !phoneRe.test(phone)) {
+                setAlert('Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.');
+                return;
+            }
+            if (!strongPassRe.test(password)) {
+                setAlert('Password must be 8+ characters with at least 1 uppercase, 1 lowercase, 1 number & 1 special character.');
+                return;
+            }
+
+            regSubmitBtn.disabled = true;
+            regSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Registering...';
+            try {
+                const res = await fetch(API_ROOT + '/students/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ name, email, phone, password })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(data.error || 'Registration failed.');
+                }
+
+                try { sessionStorage.setItem(USER_SESSION_KEY, JSON.stringify(data.user)); } catch (_) {}
+                regForm.reset();
+                syncNavbarButton();
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('nlLoginModal')).hide();
+            } catch (err) {
+                setAlert(err.message || 'Could not register right now.');
+            } finally {
+                regSubmitBtn.disabled = false;
+                regSubmitBtn.innerHTML = '<i class="fa-solid fa-user-plus me-2"></i>Create Student Account';
+            }
+        });
+
+        document.getElementById('nlStudentLogoutBtn').addEventListener('click', () => {
+            try { sessionStorage.removeItem(USER_SESSION_KEY); } catch (_) {}
+            syncNavbarButton();
+            syncModalState();
+        });
+
+        syncNavbarButton();
+    })();
 })();

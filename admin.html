@@ -131,6 +131,10 @@
                                 <span><i class="fa-solid fa-inbox me-1 me-lg-2"></i>Applications</span>
                                 <span class="badge rounded-pill bg-danger text-white" id="navAppsCount">0</span>
                             </button>
+                            <button class="nav-link text-start text-nowrap fw-semibold rounded-3 d-inline-flex justify-content-between align-items-center gap-2 small px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-users" id="tab-users-btn" type="button">
+                                <span><i class="fa-solid fa-users me-1 me-lg-2"></i>Users &amp; Logs</span>
+                                <span class="badge rounded-pill bg-light text-dark border" id="navUsersCount">0</span>
+                            </button>
                         </div>
 
                         <div class="d-none d-lg-block">
@@ -243,7 +247,7 @@
                             <div class="table-responsive">
                                 <table class="table table-hover align-middle mb-0 small">
                                     <thead class="table-light">
-                                        <tr><th class="ps-3">Name</th><th>Type</th><th>Domain / Course</th><th>Phone</th><th>Status</th></tr>
+                                        <tr><th class="ps-3">Name</th><th>Type</th><th>Domain / Course</th><th>Duration</th><th>Phone</th><th>Status</th></tr>
                                     </thead>
                                     <tbody id="recentAppsBody"></tbody>
                                 </table>
@@ -332,9 +336,76 @@
                             <div class="table-responsive">
                                 <table class="table table-hover align-middle mb-0 small">
                                     <thead class="table-light">
-                                        <tr><th class="ps-3">Applicant</th><th>Type</th><th>Domain / Course</th><th>Phone</th><th>Date</th><th>Status</th><th class="text-end pe-3">Actions</th></tr>
+                                        <tr><th class="ps-3">Applicant</th><th>Type</th><th>Domain / Course</th><th>Duration</th><th>Phone</th><th>Date</th><th>Status</th><th class="text-end pe-3">Actions</th></tr>
                                     </thead>
                                     <tbody id="adminAppsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- REGISTER & LOGIN DATA TAB -->
+                    <div class="tab-pane fade" id="tab-users">
+                        <h3 class="fw-bold mb-3">Register &amp; <span class="text-danger">Login Data</span></h3>
+
+                        <div class="row g-2 g-sm-3 mb-4">
+                            <div class="col-6 col-md-4">
+                                <div class="card border border-top border-3 border-danger rounded-4 shadow-sm p-3 bg-white h-100">
+                                    <i class="fa-solid fa-user-graduate text-danger fs-5 mb-2"></i>
+                                    <div class="fs-3 fw-bold lh-1 mb-1" id="kpiStudents">0</div>
+                                    <small class="text-secondary">Registered Students</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="card border border-top border-3 border-danger rounded-4 shadow-sm p-3 bg-white h-100">
+                                    <i class="fa-solid fa-right-to-bracket text-success fs-5 mb-2"></i>
+                                    <div class="fs-3 fw-bold lh-1 mb-1" id="kpiLoginLogs">0</div>
+                                    <small class="text-secondary">Total Activity Logs</small>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <div class="card border border-top border-3 border-danger rounded-4 shadow-sm p-3 bg-white h-100">
+                                    <i class="fa-solid fa-user-shield text-danger fs-5 mb-2"></i>
+                                    <div class="fs-3 fw-bold lh-1 mb-1" id="kpiAdminLogins">0</div>
+                                    <small class="text-secondary">Admin Logins</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Registered Students Table -->
+                        <div class="card border rounded-4 shadow-sm mb-4 bg-white">
+                            <div class="card-header bg-white border-bottom py-3">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-12 col-md-7">
+                                        <h6 class="fw-bold mb-0"><i class="fa-solid fa-user-graduate text-danger me-2"></i>Registered Students</h6>
+                                    </div>
+                                    <div class="col-12 col-md-5">
+                                        <input type="search" id="studentSearch" class="form-control form-control-sm rounded-pill" placeholder="Search name, email or phone...">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead class="table-light">
+                                        <tr><th class="ps-3">Name</th><th>Email</th><th>Mobile</th><th>Logins</th><th>Last Login</th><th>Registered</th><th class="text-end pe-3">Action</th></tr>
+                                    </thead>
+                                    <tbody id="adminStudentsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Register & Login Activity Logs -->
+                        <div class="card border rounded-4 shadow-sm bg-white">
+                            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                                <h6 class="fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left text-danger me-2"></i>Recent Register &amp; Login History</h6>
+                                <span class="badge rounded-pill bg-light text-secondary border small">Latest 100</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead class="table-light">
+                                        <tr><th class="ps-3">User</th><th>Email / ID</th><th>Role</th><th>Action</th><th>IP</th><th>Date &amp; Time</th></tr>
+                                    </thead>
+                                    <tbody id="adminLoginLogsBody"></tbody>
                                 </table>
                             </div>
                         </div>

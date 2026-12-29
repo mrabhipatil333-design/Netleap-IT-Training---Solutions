@@ -79,11 +79,37 @@ const adminSessionSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
+const studentSchema = new mongoose.Schema(
+    {
+        name: { type: String, required: true, trim: true },
+        email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+        phone: { type: String, default: '', trim: true },
+        passwordHash: { type: String, required: true },
+        role: { type: String, default: 'student', enum: ['student'] },
+        loginCount: { type: Number, default: 0 },
+        lastLoginAt: { type: Date, default: null }
+    },
+    { timestamps: true }
+);
+
+const loginLogSchema = new mongoose.Schema(
+    {
+        userType: { type: String, enum: ['student', 'admin'], required: true },
+        action: { type: String, enum: ['Register', 'Login'], required: true },
+        name: { type: String, default: '', trim: true },
+        identifier: { type: String, required: true, trim: true },
+        ip: { type: String, default: '' }
+    },
+    { timestamps: true }
+);
+
 module.exports = {
     Course: mongoose.model('Course', courseSchema),
     Event: mongoose.model('Event', eventSchema),
     Gallery: mongoose.model('Gallery', gallerySchema),
     Application: mongoose.model('Application', applicationSchema),
     Admin: mongoose.model('Admin', adminSchema),
-    AdminSession: mongoose.model('AdminSession', adminSessionSchema)
+    AdminSession: mongoose.model('AdminSession', adminSessionSchema),
+    Student: mongoose.model('Student', studentSchema),
+    LoginLog: mongoose.model('LoginLog', loginLogSchema)
 };
