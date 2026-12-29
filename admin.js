@@ -72,7 +72,7 @@ async function loadDashboard() {
         renderLoginLogs(loginLogs);
         renderCharts(courses, events, photos, apps, students);
     } catch (err) {
-        showMsg('Cannot connect to server! Start it using: npm start (MongoDB must be running).', 'danger');
+        showMsg('Cannot connect to server right now. Please try again shortly.', 'danger');
     }
 }
 
@@ -372,14 +372,14 @@ function renderApplications() {
 
 /* Delete helper */
 async function removeItem(type, id) {
-    if (!confirm('Delete this item from MongoDB?')) return;
+    if (!confirm('Delete this item?')) return;
     try {
         if (type === 'course') await NetleapAPI.deleteCourse(id);
         if (type === 'event') await NetleapAPI.deleteEvent(id);
         if (type === 'photo') await NetleapAPI.deletePhoto(id);
         if (type === 'app') await NetleapAPI.deleteApplication(id);
         if (type === 'student') await NetleapAPI.deleteStudent(id);
-        showMsg('Deleted from MongoDB.', 'secondary');
+        showMsg('Item deleted successfully.', 'secondary');
         loadDashboard();
     } catch (err) {
         showMsg(err.message, 'danger');
@@ -453,7 +453,7 @@ document.getElementById('addCourseForm').addEventListener('submit', async (e) =>
         });
         e.target.reset();
         courseMode.value = 'Offline / Online Live';
-        showMsg('Course saved in MongoDB! It is now live on Courses.html.');
+        showMsg('Course saved! It is now live on Courses.html.');
         loadDashboard();
     } catch (err) { showMsg(err.message, 'danger'); }
 });
@@ -463,7 +463,7 @@ document.getElementById('addEventForm').addEventListener('submit', async (e) => 
     try {
         await NetleapAPI.addEvent(new FormData(e.target));
         e.target.reset();
-        showMsg('Event saved in MongoDB! It is now live on events.html.');
+        showMsg('Event saved! It is now live on events.html.');
         loadDashboard();
     } catch (err) { showMsg(err.message, 'danger'); }
 });
@@ -473,17 +473,17 @@ document.getElementById('addPhotoForm').addEventListener('submit', async (e) => 
     try {
         await NetleapAPI.addPhoto(new FormData(e.target));
         e.target.reset();
-        showMsg('Photo saved in MongoDB! It is now live on gallery.html.');
+        showMsg('Photo saved! It is now live on gallery.html.');
         loadDashboard();
     } catch (err) { showMsg(err.message, 'danger'); }
 });
 
 /* Reset Demo Data */
 document.getElementById('loadDemoBtn').addEventListener('click', async () => {
-    if (!confirm('Reset MongoDB collections to sample demo data?')) return;
+    if (!confirm('Reset records to sample demo data?')) return;
     try {
         await NetleapAPI.resetDemoData();
-        showMsg('Sample demo data loaded into MongoDB.');
+        showMsg('Sample demo data loaded successfully.');
         loadDashboard();
     } catch (err) { showMsg(err.message, 'danger'); }
 });
@@ -522,12 +522,12 @@ function setDbBadge(connected) {
             el.className = el.id === 'dbStatusBadge'
                 ? 'badge rounded-pill bg-success-subtle text-success border border-success-subtle d-none d-sm-inline-flex align-items-center gap-1 px-3 py-2'
                 : 'badge rounded-pill bg-success-subtle text-success border border-success-subtle';
-            el.innerHTML = '<i class="fa-solid fa-database me-1"></i> MongoDB Connected';
+            el.innerHTML = '<i class="fa-solid fa-circle me-1 small"></i> Server Live';
         } else {
             el.className = el.id === 'dbStatusBadge'
                 ? 'badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle d-none d-sm-inline-flex align-items-center gap-1 px-3 py-2'
                 : 'badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle';
-            el.innerHTML = '<i class="fa-solid fa-database me-1"></i> DB Offline';
+            el.innerHTML = '<i class="fa-solid fa-circle me-1 small"></i> Server Offline';
         }
     });
 }
@@ -596,7 +596,7 @@ loginFormEl.addEventListener('submit', async (e) => {
         setDbBadge(true);
         showDashboardView(res.admin);
     } catch (err) {
-        showLoginError(err.message || 'Sign in failed. Make sure the server and MongoDB are running.');
+        showLoginError(err.message || 'Sign in failed. Please check your credentials and try again.');
     } finally {
         loginSubmitBtn.disabled = false;
         loginSubmitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-2"></i>Sign In to Dashboard';
@@ -622,7 +622,7 @@ async function checkHealth() {
 async function initAuth() {
     const serverReachable = await checkHealth();
     if (!serverReachable) {
-        showLoginView('Cannot reach server. Start MongoDB and run: npm start');
+        showLoginView('Cannot reach server right now. Please try again shortly.');
         return;
     }
 

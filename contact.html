@@ -389,11 +389,11 @@
                     message: document.getElementById('contactMessage').value.trim()
                 });
                 box.className = 'alert alert-success mb-3';
-                box.innerHTML = '<i class="fa-solid fa-circle-check me-2"></i>Thank you! Your inquiry is saved in our database.';
+                box.innerHTML = '<i class="fa-solid fa-circle-check me-2"></i>Thank you! Your inquiry has been submitted successfully.';
                 event.target.reset();
             } catch (err) {
                 box.className = 'alert alert-danger mb-3';
-                box.textContent = err.message || 'Could not submit: make sure Node server & MongoDB are running.';
+                box.textContent = err.message || 'Could not submit right now. Please try again shortly.';
             }
         });
     </script>

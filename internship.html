@@ -451,12 +451,12 @@
                     message: document.getElementById('internMessage').value.trim()
                 });
                 internshipSuccess.className = 'alert alert-success mb-3';
-                internshipSuccess.innerHTML = '<i class="fa-solid fa-circle-check me-2"></i>Thank you! Your application is saved in our database.';
+                internshipSuccess.innerHTML = '<i class="fa-solid fa-circle-check me-2"></i>Thank you! Your application has been submitted successfully.';
                 internshipForm.reset();
                 internDomain.value = selectedDomain;
             } catch (err) {
                 internshipSuccess.className = 'alert alert-danger mb-3';
-                internshipSuccess.textContent = err.message || 'Could not submit: make sure Node server & MongoDB are running.';
+                internshipSuccess.textContent = err.message || 'Could not submit right now. Please try again shortly.';
             }
         });
     </script>
