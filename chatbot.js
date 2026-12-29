@@ -400,19 +400,19 @@
                                 <div id="nlLoginAlert" class="alert alert-danger small rounded-3 py-2 d-none" role="alert"></div>
 
                                 <!-- Unified Login Form (Auto detects Student or Admin) -->
-                                <form id="nlAutoLoginForm" novalidate>
+                                <form id="nlAutoLoginForm" autocomplete="off" novalidate>
                                     <div class="mb-3">
                                         <label for="nlLoginId" class="form-label small fw-semibold">Email or Username</label>
                                         <div class="input-group">
                                             <span class="input-group-text bg-light"><i class="fa-solid fa-user text-danger"></i></span>
-                                            <input type="text" id="nlLoginId" class="form-control" autocomplete="username" placeholder="Enter your email or username" required>
+                                            <input type="text" id="nlLoginId" name="nl_login_identifier" class="form-control" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="Enter your email or username" required>
                                         </div>
                                     </div>
                                     <div class="mb-3">
                                         <label for="nlLoginPass" class="form-label small fw-semibold">Password</label>
                                         <div class="input-group">
                                             <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-danger"></i></span>
-                                            <input type="password" id="nlLoginPass" class="form-control" autocomplete="current-password" placeholder="Enter your password" required>
+                                            <input type="password" id="nlLoginPass" name="nl_login_secret" class="form-control" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Enter your password" required>
                                             <button type="button" id="nlToggleLoginPass" class="btn btn-outline-secondary" aria-label="Show password">
                                                 <i class="fa-regular fa-eye"></i>
                                             </button>
@@ -532,9 +532,20 @@
             });
         }
 
+        function clearLoginFields() {
+            const idEl = document.getElementById('nlLoginId');
+            idEl.value = '';
+            loginPass.value = '';
+            idEl.setAttribute('readonly', 'readonly');
+            loginPass.setAttribute('readonly', 'readonly');
+            loginPass.type = 'password';
+            toggleLoginPass.innerHTML = '<i class="fa-regular fa-eye"></i>';
+        }
+
         function syncModalState() {
             const student = getStudent();
             setAlert('');
+            clearLoginFields();
             if (student) {
                 formsWrap.classList.add('d-none');
                 activeBox.classList.remove('d-none');
@@ -545,10 +556,12 @@
                 activeBox.classList.add('d-none');
                 formsWrap.classList.remove('d-none');
                 switchMode('login');
+                setTimeout(clearLoginFields, 60);
             }
         }
 
         document.getElementById('nlLoginModal').addEventListener('show.bs.modal', syncModalState);
+        document.getElementById('nlLoginModal').addEventListener('hidden.bs.modal', clearLoginFields);
         tabLogin.addEventListener('click', () => switchMode('login'));
         tabRegister.addEventListener('click', () => switchMode('register'));
         document.getElementById('nlGoRegisterLink').addEventListener('click', () => switchMode('register'));

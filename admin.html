@@ -33,12 +33,12 @@
 
                 <div id="loginAlert" class="alert alert-danger small rounded-3 py-2 d-none" role="alert"></div>
 
-                <form id="loginForm" novalidate>
+                <form id="loginForm" autocomplete="off" novalidate>
                     <div class="mb-3">
                         <label for="loginId" class="form-label small fw-semibold">Login ID (Email or Username)</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="fa-solid fa-user-shield text-danger"></i></span>
-                            <input type="text" class="form-control" id="loginId" autocomplete="username" placeholder="admin@netleap.com" required>
+                            <input type="text" class="form-control" id="loginId" name="nl_admin_id" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="Enter username or email" required>
                         </div>
                     </div>
 
@@ -46,7 +46,7 @@
                         <label for="loginPassword" class="form-label small fw-semibold">Password</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-danger"></i></span>
-                            <input type="password" class="form-control" id="loginPassword" autocomplete="current-password" placeholder="Enter your password" required>
+                            <input type="password" class="form-control" id="loginPassword" name="nl_admin_pw" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Enter your password" required>
                             <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn" aria-label="Show password">
                                 <i class="fa-regular fa-eye"></i>
                             </button>
